@@ -191,8 +191,11 @@ verifica antes de asumir que algo persiste.
 ### 4.4 Context.OS Runtime (`contextos/` + `shared/semantic/` + `src/orbe/`)
 
 El subsistema más disciplinado del repo, y el que más fácil se rompe. Es un
-plano de control institucional en **vertical slice v0.1**: un solo caso de uso
-(reporte ciudadano de bache o luminaria en Tepic).
+plano de control institucional en **vertical slice v0.1**: dos casos de uso de
+bajo riesgo (reporte ciudadano de bache o luminaria, y orientación de pago de
+predial o agua) en Tepic. Cada caso nuevo es un contrato semántico + un
+adapter `LAB_MOCK` + una entrada en `serviceCatalog.ts` — nunca un `if` en
+`src/orbe/contextosBridge.ts`.
 
 Flujo completo:
 

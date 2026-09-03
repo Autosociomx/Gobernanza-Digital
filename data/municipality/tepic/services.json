@@ -29,6 +29,18 @@
       "restricted_actions": ["determinar_credito_fiscal", "condonar", "embargar", "alterar_padron"]
     },
     {
+      "id": "tepic.agua",
+      "name": "Agua potable y alcantarillado",
+      "family": "tesoreria",
+      "authority": "Autoridad competente por validar (organismo operador de agua, p. ej. SIAPA)",
+      "office": "por verificar con directorio oficial",
+      "citizen_description": "Orientación sobre consulta y pago del servicio de agua potable.",
+      "source_status": "por_verificar",
+      "legal_effect": "none_in_demo",
+      "orbe_actions": ["informar", "orientar", "navegar_a_pago_demo"],
+      "restricted_actions": ["determinar_adeudo", "cortar_suministro", "condonar", "alterar_padron"]
+    },
+    {
       "id": "tepic.reporte_servicios_publicos",
       "name": "Reporte de bache o luminaria",
       "family": "servicios_publicos",

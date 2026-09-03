@@ -105,5 +105,7 @@ export const PUBLIC_WORKS_REPORT_SEMANTIC_CONTRACT: SemanticContract = {
       'Entendí el tema, pero no tu intención. ¿Quieres información o quieres preparar un reporte de laboratorio?',
     informational:
       'Esto parece una consulta informativa. No ejecuté ninguna acción y debe continuar por el canal de orientación.',
+    executed:
+      'Preparé el reporte en modo laboratorio.{refClause} No es una orden municipal oficial ni produce efectos administrativos.',
   },
 };

@@ -7,7 +7,11 @@ por WhatsApp/correo, líneas de captura y recibos fiscales.
 
 ## Estado
 
-**Diseñado** — definido en el ecosistema Nayarit Digital.
+**En construcción (parcial)** — existe una orientación de pago de predial/agua en modo
+laboratorio (`LAB_MOCK`, sin efectos fiscales reales) enrutada desde ORBE vía
+Context.OS: `shared/semantic/contracts/treasuryPaymentOrientation.ts` +
+`contextos/adapters/treasuryPaymentOrientationAdapter.ts`. La pasarela de pago
+real, la conciliación y la integración con Tesorería siguen sin existir.
 
 ## Conexiones
 
@@ -29,4 +33,9 @@ por WhatsApp/correo, líneas de captura y recibos fiscales.
 
 ## Pendientes
 
-- [ ] Definir pasarela de pagos y conciliación.
+- [ ] Definir pasarela de pagos y conciliación (integración institucional real).
+- [ ] Sustituir el adapter `LAB_MOCK` por un adapter institucional cuando exista
+  sistema, contrato, autenticación y autoridad verificables (ver
+  `contextos/README.md`, sección "Próximo incremento").
+- [ ] Ampliar el catálogo de laboratorio a otros conceptos de Tesorería
+  (multas, licencias) si se decide extender el mismo patrón.

@@ -33,7 +33,7 @@
       "id": "tesoreria",
       "nombre": "Tesorería Digital",
       "archivo": "modulos/TESORERIA.md",
-      "estado": "disenado",
+      "estado": "en_construccion",
       "conexiones": ["servicios-publicos", "obras", "bienestar", "orbe-nucleo"]
     },
     {

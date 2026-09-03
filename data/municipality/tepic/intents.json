@@ -4,6 +4,7 @@
   "intents": [
     {"service_id":"tepic.constancia_residencia","examples":["quiero sacar una constancia de residencia","necesito comprobar dónde vivo","necesito una carta de residencia"]},
     {"service_id":"tepic.predial","examples":["quiero pagar el predial","cuánto debo de predial","quiero aclarar mi predial"]},
+    {"service_id":"tepic.agua","examples":["quiero pagar el agua","quiero hacer un pago del agua","cuánto debo de agua","quiero pagar mi recibo de agua"]},
     {"service_id":"tepic.reporte_servicios_publicos","examples":["hay un bache afuera de mi casa","no sirve la luminaria de mi calle","quiero reportar un bache"]},
     {"service_id":"tepic.apertura_negocio","examples":["quiero abrir una tienda","qué necesito para abrir un negocio","quiero poner una cafetería"]},
     {"service_id":"tepic.bienestar_atencion","examples":["qué apoyos hay","necesito orientación para un programa social","a dónde voy para pedir ayuda"]},

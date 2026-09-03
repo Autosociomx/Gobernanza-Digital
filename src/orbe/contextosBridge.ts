@@ -1,6 +1,6 @@
 import type { IntentEnvelope, RuntimeRequest, RuntimeResponse } from '../../contextos/contracts';
 import {
-  buildPublicWorksIntentEnvelope,
+  buildIntentEnvelopeForInterpretation,
   interpretCitizenUtterance,
   isAffirmative,
   isNegative,
@@ -86,7 +86,7 @@ export async function processCitizenUtterance(
       };
     }
 
-    const intent = buildPublicWorksIntentEnvelope(
+    const intent = buildIntentEnvelopeForInterpretation(
       state.pending.originalText,
       state.pending.interpretation,
     );
@@ -107,7 +107,7 @@ export async function processCitizenUtterance(
   const interpretation = interpretCitizenUtterance(text);
 
   if (interpretation.route === 'CONTEXTOS') {
-    return sendToRuntime(buildPublicWorksIntentEnvelope(text, interpretation), executor);
+    return sendToRuntime(buildIntentEnvelopeForInterpretation(text, interpretation), executor);
   }
 
   if (interpretation.route === 'CONFIRM_ACTION') {

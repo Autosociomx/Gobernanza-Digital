@@ -61,5 +61,6 @@ export interface SemanticContract {
     confirmAction: string;
     askIntent: string;
     informational: string;
+    executed: string;
   };
 }

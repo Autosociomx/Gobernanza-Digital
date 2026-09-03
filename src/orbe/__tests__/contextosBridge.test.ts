@@ -217,6 +217,53 @@ describe('ORBE metalinguistic boundary', () => {
     expect(second.state.pending).toBeNull();
   });
 
+  it('routes an explicit treasury payment request (predial) to Context.OS', async () => {
+    const result = await processCitizenUtterance(
+      INITIAL_BRIDGE_STATE,
+      'Quiero pagar el predial',
+      labExecutor(),
+    );
+
+    expect(result.route).toBe('RUNTIME');
+    expect(result.runtimeResponse?.status).toBe('EXECUTED');
+    expect(result.runtimeResponse?.execution?.executionMode).toBe('LAB_MOCK');
+    expect(result.citizenMessage).toContain('no es un pago real');
+  });
+
+  it('routes an explicit treasury payment request (agua) to Context.OS', async () => {
+    const result = await processCitizenUtterance(
+      INITIAL_BRIDGE_STATE,
+      'Quiero pagar mi recibo de agua',
+      labExecutor(),
+    );
+
+    expect(result.route).toBe('RUNTIME');
+    expect(result.runtimeResponse?.status).toBe('EXECUTED');
+    expect(result.runtimeResponse?.execution?.executionMode).toBe('LAB_MOCK');
+    expect(result.citizenMessage).toContain('no es un pago real');
+  });
+
+  it('keeps informational questions about predial out of Context.OS execution', async () => {
+    const executor = vi.fn();
+    const result = await processCitizenUtterance(
+      INITIAL_BRIDGE_STATE,
+      '¿Cuánto debo de predial?',
+      executor as unknown as RuntimeExecutor,
+    );
+
+    expect(result.route).toBe('CHAT');
+    expect(executor).not.toHaveBeenCalled();
+  });
+
+  it('does not confuse a public-works report with a treasury payment', () => {
+    expect(interpretCitizenUtterance('quiero reportar un bache en avenida México').domain).toBe(
+      'public_works',
+    );
+    expect(interpretCitizenUtterance('quiero pagar el predial').domain).toBe(
+      'treasury_payment_orientation',
+    );
+  });
+
   it('preserves the request correlation across location clarification', async () => {
     const executor = labExecutor();
     const first = await processCitizenUtterance(

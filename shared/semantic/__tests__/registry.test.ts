@@ -74,11 +74,30 @@ describe('Semantic Contract Registry v0.1', () => {
     );
   });
 
+  it('resolves the treasury payment orientation intent by canonical intent name', () => {
+    expect(
+      findSemanticContractByIntent('orient_treasury_payment')?.id,
+    ).toBe('mx.nay.tepic.treasury.payment-orientation.semantic');
+  });
+
+  it('maps predial and agua utterances to the treasury payment domain', () => {
+    const predial = findSemanticContractForText(normalize('quiero pagar el predial'))?.subject;
+    const agua = findSemanticContractForText(normalize('quiero pagar el recibo de agua'))?.subject;
+    expect({ id: predial?.id, runtimeValue: predial?.runtimeValue }).toEqual({
+      id: 'property_tax',
+      runtimeValue: 'predial',
+    });
+    expect({ id: agua?.id, runtimeValue: agua?.runtimeValue }).toEqual({
+      id: 'water_bill',
+      runtimeValue: 'agua',
+    });
+  });
+
   it('has no semantic/runtime drift', () => {
     expect(auditSemanticRuntimeAlignment()).toEqual({
       valid: true,
       errors: [],
-      checkedContracts: 1,
+      checkedContracts: 2,
     });
   });
 });

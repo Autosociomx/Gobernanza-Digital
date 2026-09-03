@@ -2,6 +2,7 @@ import type { IntentEnvelope, RuntimeResponse } from '../../contextos/contracts'
 import { CONTEXTOS_SCHEMA_VERSION } from '../../contextos/contracts';
 import {
   findSemanticContractByIntent,
+  findSemanticContractById,
   findSemanticContractForText,
   interpolateCitizenMessage,
   matchesPatternSet,
@@ -199,6 +200,72 @@ export function buildPublicWorksIntentEnvelope(
   };
 }
 
+export function buildTreasuryPaymentIntentEnvelope(
+  text: string,
+  interpretation: MetalinguisticInterpretation,
+  context: IntentBuildContext = {},
+): IntentEnvelope {
+  const contract = contractForInterpretation(interpretation);
+  const subject = contract?.subjects.find(
+    (candidate) => candidate.id === interpretation.subject,
+  );
+  if (!contract || contract.domain !== 'treasury_payment_orientation' || !subject) {
+    throw new Error('TREASURY_PAYMENT_INTERPRETATION_REQUIRED');
+  }
+
+  return {
+    schemaVersion: CONTEXTOS_SCHEMA_VERSION,
+    requestId: context.requestId ?? createRequestId(),
+    occurredAt: (context.now ?? new Date()).toISOString(),
+    channel: 'orbe',
+    actor: {
+      type: 'citizen',
+      subjectId: context.subjectId,
+      authenticated: context.authenticated ?? false,
+    },
+    jurisdiction: { ...contract.jurisdiction },
+    intent: {
+      name: contract.intentName,
+      subject: subject.runtimeValue,
+      confidence: interpretation.confidence,
+      semanticContractId: contract.id,
+      semanticContractVersion: contract.version,
+      semanticRegistryVersion: contract.registryVersion,
+    },
+    purpose: contract.purpose,
+    data: {
+      description: text.trim(),
+    },
+  };
+}
+
+type IntentEnvelopeBuilder = (
+  text: string,
+  interpretation: MetalinguisticInterpretation,
+  context?: IntentBuildContext,
+) => IntentEnvelope;
+
+const DOMAIN_INTENT_BUILDERS: Record<string, IntentEnvelopeBuilder> = {
+  public_works: buildPublicWorksIntentEnvelope,
+  treasury_payment_orientation: buildTreasuryPaymentIntentEnvelope,
+};
+
+/**
+ * Punto único de despacho: el puente (contextosBridge.ts) llama aquí sin
+ * saber a qué dominio pertenece la interpretación. Agregar un caso nuevo es
+ * agregar un contrato + un builder + una entrada aquí, nunca un `if` en el
+ * puente de conversación.
+ */
+export function buildIntentEnvelopeForInterpretation(
+  text: string,
+  interpretation: MetalinguisticInterpretation,
+  context: IntentBuildContext = {},
+): IntentEnvelope {
+  const builder = interpretation.domain ? DOMAIN_INTENT_BUILDERS[interpretation.domain] : undefined;
+  if (!builder) throw new Error('UNSUPPORTED_SEMANTIC_DOMAIN');
+  return builder(text, interpretation, context);
+}
+
 export function mergeLocationClarification(
   intent: IntentEnvelope,
   text: string,
@@ -240,10 +307,14 @@ export function semanticCitizenMessage(
 
 export function runtimeResponseToCitizenMessage(response: RuntimeResponse): string {
   if (response.status === 'EXECUTED') {
-    const ref = response.execution?.externalReference
+    const refClause = response.execution?.externalReference
       ? ` Folio de laboratorio: ${response.execution.externalReference}.`
       : '';
-    return `Preparé el reporte en modo laboratorio.${ref} No es una orden municipal oficial ni produce efectos administrativos.`;
+    const contract = findSemanticContractById(response.evidence.semantic?.contractId ?? '');
+    const template =
+      contract?.citizenMessages.executed ??
+      'Preparé la acción en modo laboratorio.{refClause} No produce efectos administrativos ni institucionales reales.';
+    return interpolateCitizenMessage(template, { refClause });
   }
 
   if (response.status === 'NEEDS_INPUT') {

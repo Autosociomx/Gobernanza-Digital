@@ -33,4 +33,9 @@ núcleo** (eventos), nunca directo entre bases de datos.
 ## Pendientes
 
 - [ ] Definir el bus de eventos formal entre círculos (hoy las integraciones son punto a punto en la UI).
-- [ ] Documentar las intenciones (intents) que Aura puede ejecutar por módulo.
+- [x] Documentar las intenciones (intents) que Aura puede ejecutar por módulo — ver
+  el registro de contratos semánticos en `shared/semantic/contracts/` (bache/
+  luminaria y orientación de pago de predial/agua); cada contrato nuevo añade
+  su propia ficha, no un `if` en el código de la UI.
+- [ ] Extender el mismo patrón de Context.OS a más módulos (Servicios Públicos
+  más allá de bache/luminaria, Bienestar, etc.).

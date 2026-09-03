@@ -1,7 +1,11 @@
 import { PUBLIC_WORKS_REPORT_SEMANTIC_CONTRACT } from './contracts/publicWorksReport';
+import { TREASURY_PAYMENT_ORIENTATION_SEMANTIC_CONTRACT } from './contracts/treasuryPaymentOrientation';
 import type { SemanticContract, SemanticSubjectDefinition } from './types';
 
-const CONTRACTS: readonly SemanticContract[] = [PUBLIC_WORKS_REPORT_SEMANTIC_CONTRACT];
+const CONTRACTS: readonly SemanticContract[] = [
+  PUBLIC_WORKS_REPORT_SEMANTIC_CONTRACT,
+  TREASURY_PAYMENT_ORIENTATION_SEMANTIC_CONTRACT,
+];
 const REGEX_CACHE = new Map<string, RegExp>();
 
 function compile(pattern: string): RegExp {
@@ -111,6 +115,10 @@ export function getSemanticContracts(
 
 export function findSemanticContractByIntent(intentName: string): SemanticContract | undefined {
   return getSemanticContracts().find((contract) => contract.intentName === intentName);
+}
+
+export function findSemanticContractById(contractId: string): SemanticContract | undefined {
+  return getSemanticContracts().find((contract) => contract.id === contractId);
 }
 
 export function findSemanticContractForText(

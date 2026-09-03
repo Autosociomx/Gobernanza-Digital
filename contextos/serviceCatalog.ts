@@ -1,7 +1,9 @@
 import type { ServiceDescriptor } from './contracts';
 import { PUBLIC_WORKS_REPORT_SEMANTIC_CONTRACT } from '../shared/semantic/contracts/publicWorksReport';
+import { TREASURY_PAYMENT_ORIENTATION_SEMANTIC_CONTRACT } from '../shared/semantic/contracts/treasuryPaymentOrientation';
 
 const SEMANTIC = PUBLIC_WORKS_REPORT_SEMANTIC_CONTRACT;
+const TREASURY_SEMANTIC = TREASURY_PAYMENT_ORIENTATION_SEMANTIC_CONTRACT;
 
 export const PUBLIC_WORKS_REPORT_SERVICE: ServiceDescriptor = {
   id: 'mx.nay.tepic.public-works.report',
@@ -29,7 +31,37 @@ export const PUBLIC_WORKS_REPORT_SERVICE: ServiceDescriptor = {
   allowedSubjects: SEMANTIC.subjects.map((subject) => subject.runtimeValue),
 };
 
-const SERVICES: readonly ServiceDescriptor[] = [PUBLIC_WORKS_REPORT_SERVICE];
+export const TREASURY_PAYMENT_ORIENTATION_SERVICE: ServiceDescriptor = {
+  id: 'mx.nay.tepic.treasury.payment-orientation',
+  version: '0.1.0',
+  title: 'Orientación de pago de predial o agua',
+  description:
+    'Vertical slice de laboratorio para orientar al ciudadano sobre el pago de predial o agua. No procesa pagos reales.',
+  intentNames: [TREASURY_SEMANTIC.intentName],
+  purpose: TREASURY_SEMANTIC.purpose,
+  semanticContractId: TREASURY_SEMANTIC.id,
+  semanticContractVersion: TREASURY_SEMANTIC.version,
+  semanticRegistryVersion: TREASURY_SEMANTIC.registryVersion,
+  riskLevel: TREASURY_SEMANTIC.riskLevel,
+  adapterId: 'lab.treasury-payment-orientation.v1',
+  executionMode: 'LAB_MOCK',
+  allowedJurisdictions: [
+    jurisdictionCode(
+      TREASURY_SEMANTIC.jurisdiction.country,
+      TREASURY_SEMANTIC.jurisdiction.state,
+      TREASURY_SEMANTIC.jurisdiction.municipality,
+    ),
+  ],
+  requiredFields: TREASURY_SEMANTIC.slots
+    .filter((slot) => slot.required)
+    .map((slot) => slot.path),
+  allowedSubjects: TREASURY_SEMANTIC.subjects.map((subject) => subject.runtimeValue),
+};
+
+const SERVICES: readonly ServiceDescriptor[] = [
+  PUBLIC_WORKS_REPORT_SERVICE,
+  TREASURY_PAYMENT_ORIENTATION_SERVICE,
+];
 
 export function getRegisteredServices(): readonly ServiceDescriptor[] {
   return SERVICES;
