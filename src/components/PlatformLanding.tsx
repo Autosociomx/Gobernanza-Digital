@@ -7,6 +7,7 @@ import {
   Menu, X
 } from 'lucide-react';
 import { UniversalOrderNav } from './UniversalOrderNav';
+import { SILLAS_PARLAMENTO, SILLAS_VIGENTES } from '../data/parlamentoSillas';
 
 interface PlatformLandingProps {
   onNavigate: (view: 'landing' | 'c5' | 'citizen' | 'dev' | 'executive' | 'orbe', subView?: string, action?: string) => void;
@@ -497,7 +498,7 @@ export const PlatformLanding = ({ onNavigate }: PlatformLandingProps) => {
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between border-b border-slate-800 pb-4 gap-2">
                   <div>
                     <span className="text-[10px] font-mono text-amber-400 font-bold uppercase tracking-widest">
-                      Cámara de Decisión de 5 Sillas (GROQ, Gemini, Claude, Kimi, Jules)
+                      Cámara de Decisión de {SILLAS_VIGENTES.length} Sillas ({SILLAS_VIGENTES.map((s) => s.nombre).join(', ')})
                     </span>
                     <h3 className="text-base font-extrabold text-white mt-1">
                       El Parlamento de las Sillas — Regla de Número Impar Anti-Empates
@@ -511,18 +512,18 @@ export const PlatformLanding = ({ onNavigate }: PlatformLandingProps) => {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-mono">
-                  {[
-                    { silla: 'Silla 1', model: 'Groq (LLaMA 3.3)', mode: 'API Servidor' },
-                    { silla: 'Silla 2', model: 'Google Gemini 3.5', mode: 'API Servidor' },
-                    { silla: 'Silla 3', model: 'Anthropic Claude', mode: 'API Servidor' },
-                    { silla: 'Silla 4', model: 'Kimi (Moonshot)', mode: 'API Servidor' },
-                    { silla: 'Silla 5', model: 'Jules (Google)', mode: 'Pull Request PR' }
-                  ].map((s, idx) => (
-                    <div key={idx} className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center space-y-1">
-                      <p className="text-amber-400 font-bold">{s.silla}</p>
-                      <p className="text-slate-200 font-sans text-[11px] font-extrabold">{s.model}</p>
-                      <p className="text-[9px] text-slate-400">{s.mode}</p>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
+                  {SILLAS_PARLAMENTO.map((s) => (
+                    <div
+                      key={s.codigo}
+                      className={`bg-slate-950 p-3 rounded-xl border text-center space-y-1 ${s.estado === 'propuesta' ? 'border-dashed border-amber-500/50' : 'border-slate-800'}`}
+                    >
+                      <p className="text-amber-400 font-bold">{s.codigo}</p>
+                      <p className="text-slate-200 font-sans text-[11px] font-extrabold">{s.proveedor} · {s.modeloNombre}</p>
+                      <p className="text-[9px] text-slate-400">
+                        {s.modo === 'pull_request' ? 'Pull Request PR' : 'API Servidor'}
+                        {s.estado === 'propuesta' && ' · Propuesta (pendiente de acta)'}
+                      </p>
                     </div>
                   ))}
                 </div>

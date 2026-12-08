@@ -12,15 +12,20 @@ El Parlamento de las Sillas es la **cámara de decisión** del sistema de gobern
 
 **Principio rector:** las sillas deliberan y dictaminan; **Miguel Alexis firma** (Regla 4: voto humano decisivo único). Ningún dictamen entra en vigor sin firma humana y su acta en `docs/actas/`.
 
-## 2. Composición — las 5 sillas
+## 2. Composición — las sillas
 
-| Silla | Proveedor / modelo | Modo de intervención |
-|-------|--------------------|----------------------|
-| **S-GROQ** | Groq · `llama-3.3-70b-versatile` | API servidor |
-| **S-GEMINI** | Google · `gemini-3.5-flash` | API servidor |
-| **S-CLAUDE** | Anthropic · `claude-haiku-4-5-20251001` | API servidor |
-| **S-KIMI** | Moonshot AI · `kimi-k2` | API servidor (`KIMI_API_KEY`) |
-| **S-JULES** | Google · agente asíncrono | **Pull Request en GitHub** (no API) |
+> **Fuente canónica:** `src/data/parlamentoSillas.ts` (registro verificado el 2026-12-08). Esta tabla es una copia legible; si difieren, manda el registro. La prueba `src/data/__tests__/parlamentoSillas.test.ts` avisa cuando esta tabla queda atrás.
+
+| Silla | Proveedor / modelo | Modo de intervención | Estado |
+|-------|--------------------|----------------------|--------|
+| **S-GROQ** | Groq · `llama-3.3-70b-versatile` | API servidor (`GROQ_API_KEY`) | Vigente (Acta 004) |
+| **S-GEMINI** | Google · `gemini-3.8-flash` | API servidor (`GEMINI_API_KEY`) | Vigente (Acta 004) |
+| **S-CLAUDE** | Anthropic · `claude-haiku-5-5` | API servidor (`ANTHROPIC_API_KEY`) | Vigente (Acta 004) |
+| **S-KIMI** | Moonshot AI · `kimi-k3.1-pro` | API servidor (`KIMI_API_KEY`) | Vigente (Acta 004) |
+| **S-JULES** | Google · agente asíncrono | **Pull Request en GitHub** (no API) | Vigente (Acta 004) |
+| **S-GPT** | OpenAI · `gpt-6-luna` | API servidor (`OPENAI_API_KEY`) | **Propuesta**: entra a votar solo con acta firmada (Regla 4) |
+
+*Actualización de modelos (2026-12-08):* `gemini-3.5-flash` y `kimi-k2` ya no figuran en las listas oficiales de sus proveedores y `claude-haiku-4-5-20251001` dejó de ser la versión vigente de Haiku. Se sustituyen por los ids de la tabla, misma gama de costo. La composición vigente sigue siendo de 5 sillas hasta que un acta incorpore S-GPT; con 6 sillas el número deja de ser impar y los empates los desempata el voto humano (§3).
 
 La diversidad de proveedores es normativa, no decorativa: cinco sillas del mismo modelo votarían cinco veces lo mismo. La discrepancia entre sillas es el instrumento de control.
 
@@ -112,7 +117,7 @@ graph TD
     F -->|Rechaza o modifica| H["ACTA igualmente:<br/>el rechazo también se registra"]
 ```
 
-La **silla síntesis rota** en cada sesión (orden: S-GROQ → S-GEMINI → S-CLAUDE → S-KIMI → S-JULES) para que ningún proveedor monopolice la redacción de dictámenes.
+La **silla síntesis rota** en cada sesión (orden: S-GROQ → S-GEMINI → S-CLAUDE → S-KIMI → S-JULES; S-GPT entra al final de la rotación si su acta se firma) para que ningún proveedor monopolice la redacción de dictámenes.
 
 ---
 

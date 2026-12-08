@@ -21,10 +21,12 @@
 | Proveedor | Modelo | Sillas asignadas | Modo de intervención | Costo |
 |-----------|--------|------------------|----------------------|-------|
 | Groq | `llama-3.3-70b-versatile` | E1, E6, E11 | API servidor | Capa gratuita |
-| Google Gemini | `gemini-3.5-flash` | E2, E7, E12 | API servidor | Key ya en servidor |
-| Anthropic | `claude-haiku-4-5-20251001` | E3, E8, E13 | API servidor | Modelo económico |
-| Kimi (Moonshot AI) | `kimi-k2` | E4, E9, E14 | API servidor | Modelo económico |
+| Google Gemini | `gemini-3.8-flash` | E2, E7, E12 | API servidor | Key ya en servidor |
+| Anthropic | `claude-haiku-5-5` | E3, E8, E13 | API servidor | Modelo económico |
+| Kimi (Moonshot AI) | `kimi-k3.1-pro` | E4, E9, E14 | API servidor | Modelo económico |
 | Jules (Google) | agente asíncrono | E5, E10, E15 | **Pull Request en GitHub** (no usa API) | Capa gratuita con límites |
+
+> **Fuente canónica de modelos:** `src/data/parlamentoSillas.ts` (verificado el 2026-12-08). Si esta tabla difiere, manda el registro. OpenAI (`S-GPT`) está propuesto solo para el Parlamento y no tiene sillas en el Gabinete: el reparto E# mod 5 no cambia.
 
 La redistribución sigue el patrón **E# mod 5**: cada proveedor recibe 3 sillas no adyacentes, de modo que la caída de un proveedor nunca deja a un bloque temático completo sin voz.
 
