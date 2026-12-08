@@ -17,8 +17,8 @@ El Parlamento de las Sillas es la **cámara de decisión** del sistema de gobern
 | Silla | Proveedor / modelo | Modo de intervención |
 |-------|--------------------|----------------------|
 | **S-GROQ** | Groq · `llama-3.3-70b-versatile` | API servidor |
-| **S-GEMINI** | Google · `gemini-3.5-flash` | API servidor |
-| **S-CLAUDE** | Anthropic · `claude-haiku-4-5-20251001` | API servidor |
+| **S-GEMINI** | Google · `gemini-3.8-flash` | API servidor |
+| **S-CLAUDE** | Anthropic · `claude-haiku-5-5` | API servidor |
 | **S-KIMI** | Moonshot AI · `kimi-k2` | API servidor (`KIMI_API_KEY`) |
 | **S-JULES** | Google · agente asíncrono | **Pull Request en GitHub** (no API) |
 
