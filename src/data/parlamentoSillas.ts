@@ -146,6 +146,23 @@ export const SILLAS_PARLAMENTO: SillaParlamento[] = [
     nota:
       'Supuesto: gama económica (gpt-6-luna) por coherencia con las demás sillas; alternativa equilibrada gpt-6.2-sol. Con 6 sillas el número deja de ser impar: los empates los desempata el voto humano (ya previsto en §3).',
   },
+  {
+    codigo: 'S-META',
+    nombre: 'Muse',
+    proveedor: 'Meta',
+    modeloId: 'muse-spark-1.3',
+    modeloNombre: 'Muse Spark 1.3',
+    modo: 'api_servidor',
+    envKey: 'META_API_KEY',
+    rol: 'Séptimo proveedor: contraste con el ecosistema Meta.',
+    estado: 'propuesta',
+    acta: 'Pendiente (requiere acta firmada, Regla 4)',
+    sillasGabinete: [],
+    verificadoEl: '2026-12-08',
+    fuente: 'https://dev.meta.ai/models/muse-spark',
+    nota:
+      'Se elige muse-spark-1.3 y no la variante -contributor, porque esa permite a Meta usar prompts y respuestas para entrenar. La documentación de Meta llama a la key MODEL_API_KEY; aquí se nombra META_API_KEY para no confundirla. Si S-GPT y S-META entran juntas, el Parlamento vuelve a 7 sillas (número impar).',
+  },
 ];
 
 /** Sillas que hoy votan (excluye propuestas sin acta). */

@@ -24,8 +24,9 @@ El Parlamento de las Sillas es la **cámara de decisión** del sistema de gobern
 | **S-KIMI** | Moonshot AI · `kimi-k3.1-pro` | API servidor (`KIMI_API_KEY`) | Vigente (Acta 004) |
 | **S-JULES** | Google · agente asíncrono | **Pull Request en GitHub** (no API) | Vigente (Acta 004) |
 | **S-GPT** | OpenAI · `gpt-6-luna` | API servidor (`OPENAI_API_KEY`) | **Propuesta**: entra a votar solo con acta firmada (Regla 4) |
+| **S-META** | Meta · `muse-spark-1.3` | API servidor (`META_API_KEY`) | **Propuesta**: entra a votar solo con acta firmada (Regla 4) |
 
-*Actualización de modelos (2026-12-08):* `gemini-3.5-flash` y `kimi-k2` ya no figuran en las listas oficiales de sus proveedores y `claude-haiku-4-5-20251001` dejó de ser la versión vigente de Haiku. Se sustituyen por los ids de la tabla, misma gama de costo. La composición vigente sigue siendo de 5 sillas hasta que un acta incorpore S-GPT; con 6 sillas el número deja de ser impar y los empates los desempata el voto humano (§3).
+*Actualización de modelos (2026-12-08):* `gemini-3.5-flash` y `kimi-k2` ya no figuran en las listas oficiales de sus proveedores y `claude-haiku-4-5-20251001` dejó de ser la versión vigente de Haiku. Se sustituyen por los ids de la tabla, misma gama de costo. La composición vigente sigue siendo de 5 sillas hasta que un acta incorpore S-GPT y S-META. Si entran ambas, el Parlamento queda en 7 sillas y conserva el número impar; si entra solo una, quedan 6 y los empates los desempata el voto humano (§3).
 
 La diversidad de proveedores es normativa, no decorativa: cinco sillas del mismo modelo votarían cinco veces lo mismo. La discrepancia entre sillas es el instrumento de control.
 
@@ -117,7 +118,7 @@ graph TD
     F -->|Rechaza o modifica| H["ACTA igualmente:<br/>el rechazo también se registra"]
 ```
 
-La **silla síntesis rota** en cada sesión (orden: S-GROQ → S-GEMINI → S-CLAUDE → S-KIMI → S-JULES; S-GPT entra al final de la rotación si su acta se firma) para que ningún proveedor monopolice la redacción de dictámenes.
+La **silla síntesis rota** en cada sesión (orden: S-GROQ → S-GEMINI → S-CLAUDE → S-KIMI → S-JULES; S-GPT y S-META entran al final de la rotación si su acta se firma) para que ningún proveedor monopolice la redacción de dictámenes.
 
 ---
 
