@@ -68,6 +68,8 @@ def segmentos(reel):
         segs.append({"tipo": "advertencia", "pantalla": [reel["advertencia"]], "voz": reel["advertencia"]})
     if reel.get("enlace"):  # cierre: dónde pagar
         segs.append(dict(reel["enlace"], tipo="enlace"))
+    elif reel.get("cierre"):  # cierre sin enlace
+        segs.append(dict(reel["cierre"], tipo="cierre"))
     return segs
 
 def subtitulos(voz, n=60):
@@ -84,7 +86,7 @@ def cuadro(reel, seg, sub):
     d = ImageDraw.Draw(im)
     emblema(d)
     if seg["tipo"] == "gancho":
-        block(d, ["¿Estás pasando por esto?"], (80, 260, W - 80, 640), 96, CYAN)
+        block(d, [seg.get("titulo", "¿Estás pasando por esto?")], (80, 260, W - 80, 640), 96, CYAN)
         block(d, seg["pantalla"], (90, 680, W - 90, 1320), 72, TEXT)
     elif seg["tipo"] == "pregunta":
         block(d, [reel["pregunta"]], (80, 320, W - 80, 1320), 104, TEXT)
@@ -93,7 +95,9 @@ def cuadro(reel, seg, sub):
         warn = seg["tipo"] == "advertencia"
         d.rounded_rectangle((60, 580, W - 60, 1340), 40, fill=PANEL,
                             outline=WARN if warn else CYAN, width=6)
-        if seg["tipo"] == "enlace":
+        if seg["tipo"] == "cierre":
+            block(d, ["Pregúntale a marIA"], (110, 620, W - 110, 1300), 110, WARN)
+        elif seg["tipo"] == "enlace":
             d.text((W / 2, 640), "Paga aquí (oficial)", font=font(58), fill=CYAN, anchor="ma")
             block(d, seg["pantalla"], (100, 750, W - 100, 1090), 58, TEXT)
             block(d, ["Pregúntale a marIA"], (100, 1140, W - 100, 1310), 66, WARN)
