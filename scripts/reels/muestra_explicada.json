@@ -1,0 +1,37 @@
+[
+ {
+  "id": "03-refrendo",
+  "pregunta": "¿El refrendo se puede pagar en línea?",
+  "pasos": [
+   {
+    "pantalla": [
+     "Sí se puede",
+     "Se paga en línea"
+    ],
+    "voz": "Sí se puede: el refrendo se paga en línea."
+   },
+   {
+    "pantalla": [
+     "Ten a la mano:",
+     "tu placa",
+     "el número de serie"
+    ],
+    "voz": "Antes de empezar, ten a la mano dos datos: tu placa y el número de serie de tu vehículo."
+   },
+   {
+    "pantalla": [
+     "Revisa el monto antes de confirmar"
+    ],
+    "voz": "Al momento de pagar, revisa el monto que te aparezca antes de confirmar."
+   }
+  ],
+  "advertencia": "El monto publicado ($809) trae fundamento de la Ley de Ingresos 2025 y se confirma al pagar.",
+  "fuente": "EV-0002",
+  "gancho": {
+   "pantalla": [
+    "Te toca pagar el refrendo y no sabes si se puede en línea."
+   ],
+   "voz": "¿Estás pasando por esto? Te toca pagar el refrendo y no sabes si se puede en línea."
+  }
+ }
+]

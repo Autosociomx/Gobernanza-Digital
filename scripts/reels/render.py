@@ -51,6 +51,8 @@ def block(d, texts, box, size, color, gap=24):
 
 def segmentos(reel):
     segs = [{"tipo": "pregunta", "pantalla": [], "voz": reel["pregunta"]}]
+    if reel.get("gancho"):  # apertura: "¿Estás pasando por esto?" + la situación
+        segs.insert(0, dict(reel["gancho"], tipo="gancho"))
     segs += [dict(p, tipo="paso") for p in reel["pasos"]]
     if reel.get("advertencia"):
         segs.append({"tipo": "advertencia", "pantalla": [reel["advertencia"]], "voz": reel["advertencia"]})
@@ -69,7 +71,10 @@ def cuadro(reel, seg, sub):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.text((W / 2, 110), "marIA", font=font(76), fill=CYAN, anchor="ma")
-    if seg["tipo"] == "pregunta":
+    if seg["tipo"] == "gancho":
+        block(d, ["¿Estás pasando por esto?"], (80, 260, W - 80, 640), 96, CYAN)
+        block(d, seg["pantalla"], (90, 680, W - 90, 1320), 72, TEXT)
+    elif seg["tipo"] == "pregunta":
         block(d, [reel["pregunta"]], (80, 320, W - 80, 1320), 104, TEXT)
     else:
         block(d, [reel["pregunta"]], (80, 240, W - 80, 540), 60, MUTED)
