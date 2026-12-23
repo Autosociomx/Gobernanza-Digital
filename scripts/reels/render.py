@@ -147,7 +147,11 @@ def render(reel, audio, salida):
             partes.append(f"file '{parte}'\n")
         txt = tmp / "todo.txt"; txt.write_text("".join(partes))
         out = salida / f"{reel['id']}.mp4"
-        ffmpeg("-f", "concat", "-safe", "0", "-i", txt, "-c", "copy", "-movflags", "+faststart", out)
+        # se recodifica todo de una vez: unir sin recodificar se traba en algunos reproductores
+        ffmpeg("-f", "concat", "-safe", "0", "-i", txt, "-vf", f"fps={FPS},format=yuv420p",
+               "-c:v", "libx264", "-profile:v", "main", "-level", "4.0", "-g", FPS * 2,
+               "-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", "128k",
+               "-ar", "48000", "-ac", "2", "-movflags", "+faststart", out)
     return out, time.monotonic() - t0
 
 def main():
