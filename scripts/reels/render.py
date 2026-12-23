@@ -49,6 +49,16 @@ def block(d, texts, box, size, color, gap=24):
             y += lh
         y += gap
 
+def emblema(d, cx=W / 2, cy=128, r=72):
+    """Ancla visual de marIA: aro cian, inicial y punto ámbar, siempre igual."""
+    f = font(76)
+    ancho = 2 * r + 28 + d.textlength("marIA", font=f)
+    x = cx - ancho / 2
+    d.ellipse((x, cy - r, x + 2 * r, cy + r), fill=PANEL, outline=CYAN, width=10)
+    d.text((x + r, cy - 4), "m", font=font(92), fill=TEXT, anchor="mm")
+    d.ellipse((x + 2 * r - 34, cy - r + 2, x + 2 * r + 4, cy - r + 40), fill=WARN, outline=BG, width=6)
+    d.text((x + 2 * r + 28, cy), "marIA", font=f, fill=CYAN, anchor="lm")
+
 def segmentos(reel):
     segs = [{"tipo": "pregunta", "pantalla": [], "voz": reel["pregunta"]}]
     if reel.get("gancho"):  # apertura: "¿Estás pasando por esto?" + la situación
@@ -56,6 +66,8 @@ def segmentos(reel):
     segs += [dict(p, tipo="paso") for p in reel["pasos"]]
     if reel.get("advertencia"):
         segs.append({"tipo": "advertencia", "pantalla": [reel["advertencia"]], "voz": reel["advertencia"]})
+    if reel.get("enlace"):  # cierre: dónde pagar
+        segs.append(dict(reel["enlace"], tipo="enlace"))
     return segs
 
 def subtitulos(voz, n=60):
@@ -70,7 +82,7 @@ def subtitulos(voz, n=60):
 def cuadro(reel, seg, sub):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
-    d.text((W / 2, 110), "marIA", font=font(76), fill=CYAN, anchor="ma")
+    emblema(d)
     if seg["tipo"] == "gancho":
         block(d, ["¿Estás pasando por esto?"], (80, 260, W - 80, 640), 96, CYAN)
         block(d, seg["pantalla"], (90, 680, W - 90, 1320), 72, TEXT)
@@ -81,7 +93,11 @@ def cuadro(reel, seg, sub):
         warn = seg["tipo"] == "advertencia"
         d.rounded_rectangle((60, 580, W - 60, 1340), 40, fill=PANEL,
                             outline=WARN if warn else CYAN, width=6)
-        if warn:
+        if seg["tipo"] == "enlace":
+            d.text((W / 2, 640), "Paga aquí (oficial)", font=font(58), fill=CYAN, anchor="ma")
+            block(d, seg["pantalla"], (100, 750, W - 100, 1090), 58, TEXT)
+            block(d, ["Pregúntale a marIA"], (100, 1140, W - 100, 1310), 66, WARN)
+        elif warn:
             d.text((W / 2, 630), "ADVERTENCIA", font=font(58), fill=WARN, anchor="ma")
             block(d, seg["pantalla"], (110, 730, W - 110, 1300), 66, TEXT)
         else:
