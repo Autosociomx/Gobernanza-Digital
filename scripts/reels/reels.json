@@ -1,0 +1,168 @@
+[
+ {
+  "id": "01-pension",
+  "pregunta": "¿Cuánto es la Pensión de Adultos Mayores?",
+  "pasos": [
+   {
+    "pantalla": [
+     "$6,400",
+     "bimestrales"
+    ],
+    "voz": "Son $6,400 bimestrales."
+   }
+  ],
+  "fuente": "Sello EV-0005"
+ },
+ {
+  "id": "02-uma-2026",
+  "pregunta": "¿Cuánto vale la UMA en 2026?",
+  "pasos": [
+   {
+    "pantalla": [
+     "Diaria",
+     "$117.31"
+    ],
+    "voz": "Diaria: $117.31."
+   },
+   {
+    "pantalla": [
+     "Mensual",
+     "$3,566.22"
+    ],
+    "voz": "Mensual: $3,566.22."
+   },
+   {
+    "pantalla": [
+     "Anual",
+     "$42,794.64"
+    ],
+    "voz": "Anual: $42,794.64."
+   }
+  ],
+  "fuente": "DOF, 9 ene 2026 · EV-0006"
+ },
+ {
+  "id": "03-refrendo",
+  "pregunta": "¿El refrendo se puede pagar en línea?",
+  "pasos": [
+   {
+    "pantalla": [
+     "Sí, en línea"
+    ],
+    "voz": "Sí se puede pagar en línea."
+   },
+   {
+    "pantalla": [
+     "Con tu placa y número de serie"
+    ],
+    "voz": "Con tu placa y número de serie."
+   }
+  ],
+  "advertencia": "El monto publicado ($809) trae fundamento de la Ley de Ingresos 2025 y se confirma al pagar.",
+  "fuente": "EV-0002"
+ },
+ {
+  "id": "04-nss",
+  "pregunta": "¿Cómo consulto mi Número de Seguridad Social?",
+  "bloqueado": "La Ficha F4 hallada no trae los pasos de consulta y marca requisitos y plazo POR CONFIRMAR."
+ },
+ {
+  "id": "05-tope-codi",
+  "pregunta": "¿Cuánto es lo máximo que se puede cobrar con CoDi?",
+  "pasos": [
+   {
+    "pantalla": [
+     "$8,000",
+     "por operación"
+    ],
+    "voz": "$8,000 por operación."
+   },
+   {
+    "pantalla": [
+     "Montos mayores: transferencia referenciada"
+    ],
+    "voz": "Montos mayores, por transferencia referenciada."
+   }
+  ],
+  "fuente": "Banxico, verificado 18 dic 2026"
+ },
+ {
+  "id": "06-ley-codi",
+  "pregunta": "¿La ley obliga a cobrar con CoDi?",
+  "pasos": [
+   {
+    "pantalla": [
+     "No por nombre"
+    ],
+    "voz": "No por nombre."
+   },
+   {
+    "pantalla": [
+     "Obliga a aceptar medios digitales"
+    ],
+    "voz": "La Ley de Economía Digital para Pagos Digitales y Electrónicos obliga a aceptar medios digitales."
+   },
+   {
+    "pantalla": [
+     "Pero no impone CoDi"
+    ],
+    "voz": "Pero no impone CoDi."
+   }
+  ],
+  "fuente": "Ley de Economía Digital para Pagos Digitales y Electrónicos"
+ },
+ {
+  "id": "07-poblacion-nayarit",
+  "pregunta": "Municipios de Nayarit: del más chico al más grande",
+  "pasos": [
+   {
+    "pantalla": [
+     "San Pedro Lagunillas 7,683",
+     "Amatlán de Cañas 11,536",
+     "Huajicori 12,230",
+     "La Yesca 13,719",
+     "Ahuacatlán 15,393"
+    ],
+    "voz": "San Pedro Lagunillas 7,683. Amatlán de Cañas 11,536. Huajicori 12,230. La Yesca 13,719. Ahuacatlán 15,393."
+   },
+   {
+    "pantalla": [
+     "Jala 19,321",
+     "Ruiz 24,096",
+     "Santa María del Oro 24,911",
+     "Ixtlán del Río 29,299",
+     "Tuxpan 30,064"
+    ],
+    "voz": "Jala 19,321. Ruiz 24,096. Santa María del Oro 24,911. Ixtlán del Río 29,299. Tuxpan 30,064."
+   },
+   {
+    "pantalla": [
+     "Rosamorada 33,567",
+     "Tecuala 37,135",
+     "Acaponeta 37,232",
+     "San Blas 41,518",
+     "Del Nayar 47,550"
+    ],
+    "voz": "Rosamorada 33,567. Tecuala 37,135. Acaponeta 37,232. San Blas 41,518. Del Nayar 47,550."
+   },
+   {
+    "pantalla": [
+     "Xalisco 65,229",
+     "Compostela 77,436",
+     "Santiago Ixcuintla 93,981",
+     "Bahía de Banderas 187,632",
+     "Tepic 425,924"
+    ],
+    "voz": "Xalisco 65,229. Compostela 77,436. Santiago Ixcuintla 93,981. Bahía de Banderas 187,632. Tepic 425,924."
+   },
+   {
+    "pantalla": [
+     "¿En cuál vives tú?",
+     "Sigue a marIA"
+    ],
+    "voz": "¿Y tú, en cuál vives? Sigue a marIA."
+   }
+  ],
+  "fuente": "INEGI, Censo 2020 · Total estatal 1,235,456"
+ }
+]
