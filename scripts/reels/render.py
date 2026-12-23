@@ -115,7 +115,8 @@ def render(reel, audio, salida):
             txt = tmp / f"{i:02d}.txt"; txt.write_text("".join(lista))
             parte = tmp / f"{i:02d}.mp4"
             ffmpeg("-f", "concat", "-safe", "0", "-i", txt, "-i", voz,
-                   "-af", "apad", "-t", f"{dur:.3f}", "-r", FPS,
+                   "-vf", f"fps={FPS},tpad=stop_mode=clone:stop_duration={dur:.3f}",
+                   "-af", "apad", "-t", f"{dur:.3f}",
                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
                    "-c:a", "aac", "-ar", "48000", "-ac", "2", parte)
             partes.append(f"file '{parte}'\n")
@@ -137,7 +138,7 @@ def main():
         for r in reels:
             if "bloqueado" not in r:
                 for i, s in enumerate(segmentos(r)):
-                    print(f"{r['id']}/{i:02d}.mp3\t{s['voz']}")
+                    print(f"{r['id']}/{i:02d}.mp3\t{r.get('tts', [])[i] if r.get('tts') else s['voz']}")
         return
     if a.maqueta:
         a.maqueta.mkdir(parents=True, exist_ok=True)

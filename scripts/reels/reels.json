@@ -11,7 +11,11 @@
     "voz": "Son $6,400 bimestrales."
    }
   ],
-  "fuente": "Sello EV-0005"
+  "fuente": "Sello EV-0005",
+  "tts": [
+   "¿Cuánto es la Pensión de Adultos Mayores?",
+   "Son seis mil cuatrocientos pesos bimestrales."
+  ]
  },
  {
   "id": "02-uma-2026",
@@ -39,7 +43,13 @@
     "voz": "Anual: $42,794.64."
    }
   ],
-  "fuente": "DOF, 9 ene 2026 · EV-0006"
+  "fuente": "DOF, 9 ene 2026 · EV-0006",
+  "tts": [
+   "¿Cuánto vale la UMA en dos mil veintiséis?",
+   "Diaria: ciento diecisiete pesos con treinta y un centavos.",
+   "Mensual: tres mil quinientos sesenta y seis pesos con veintidós centavos.",
+   "Anual: cuarenta y dos mil setecientos noventa y cuatro pesos con sesenta y cuatro centavos."
+  ]
  },
  {
   "id": "03-refrendo",
@@ -59,7 +69,13 @@
    }
   ],
   "advertencia": "El monto publicado ($809) trae fundamento de la Ley de Ingresos 2025 y se confirma al pagar.",
-  "fuente": "EV-0002"
+  "fuente": "EV-0002",
+  "tts": [
+   "¿El refrendo se puede pagar en línea?",
+   "Sí se puede pagar en línea.",
+   "Con tu placa y número de serie.",
+   "El monto publicado, de ochocientos nueve pesos, trae fundamento de la Ley de Ingresos dos mil veinticinco y se confirma al pagar."
+  ]
  },
  {
   "id": "04-nss",
@@ -84,7 +100,12 @@
     "voz": "Montos mayores, por transferencia referenciada."
    }
   ],
-  "fuente": "Banxico, verificado 18 dic 2026"
+  "fuente": "Banxico, verificado 18 dic 2026",
+  "tts": [
+   "¿Cuánto es lo máximo que se puede cobrar con CoDi?",
+   "Ocho mil pesos por operación.",
+   "Montos mayores, por transferencia referenciada."
+  ]
  },
  {
   "id": "06-ley-codi",
@@ -109,7 +130,13 @@
     "voz": "Pero no impone CoDi."
    }
   ],
-  "fuente": "Ley de Economía Digital para Pagos Digitales y Electrónicos"
+  "fuente": "Ley de Economía Digital para Pagos Digitales y Electrónicos",
+  "tts": [
+   "¿La ley obliga a cobrar con CoDi?",
+   "No por nombre.",
+   "La Ley de Economía Digital para Pagos Digitales y Electrónicos obliga a aceptar medios digitales.",
+   "Pero no impone CoDi."
+  ]
  },
  {
   "id": "07-poblacion-nayarit",
@@ -163,6 +190,14 @@
     "voz": "¿Y tú, en cuál vives? Sigue a marIA."
    }
   ],
-  "fuente": "INEGI, Censo 2020 · Total estatal 1,235,456"
+  "fuente": "INEGI, Censo 2020 · Total estatal 1,235,456",
+  "tts": [
+   "Municipios de Nayarit: del más chico al más grande.",
+   "San Pedro Lagunillas, siete mil seiscientos ochenta y tres. Amatlán de Cañas, once mil quinientos treinta y seis. Huajicori, doce mil doscientos treinta. La Yesca, trece mil setecientos diecinueve. Ahuacatlán, quince mil trescientos noventa y tres.",
+   "Jala, diecinueve mil trescientos veintiuno. Ruiz, veinticuatro mil noventa y seis. Santa María del Oro, veinticuatro mil novecientos once. Ixtlán del Río, veintinueve mil doscientos noventa y nueve. Tuxpan, treinta mil sesenta y cuatro.",
+   "Rosamorada, treinta y tres mil quinientos sesenta y siete. Tecuala, treinta y siete mil ciento treinta y cinco. Acaponeta, treinta y siete mil doscientos treinta y dos. San Blas, cuarenta y un mil quinientos dieciocho. Del Nayar, cuarenta y siete mil quinientos cincuenta.",
+   "Xalisco, sesenta y cinco mil doscientos veintinueve. Compostela, setenta y siete mil cuatrocientos treinta y seis. Santiago Ixcuintla, noventa y tres mil novecientos ochenta y uno. Bahía de Banderas, ciento ochenta y siete mil seiscientos treinta y dos. Tepic, cuatrocientos veinticinco mil novecientos veinticuatro.",
+   "¿Y tú, en cuál vives? Sigue a marIA."
+  ]
  }
 ]
