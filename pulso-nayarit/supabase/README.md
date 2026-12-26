@@ -10,7 +10,7 @@ Todo el backend del módulo vive en estas migraciones SQL. No hay lógica de neg
 | **URL** | `https://gizfikiwsjylemdrpvkx.supabase.co` |
 | **Aislamiento** | Todas las tablas/funciones llevan prefijo `pulso_`; no tocan nada del proyecto anfitrión |
 
-> ⚠️ **Hospedaje temporal:** el plan gratuito permite 2 proyectos activos y ambos están ocupados. El módulo se desplegó en `Rutepro` con aislamiento por prefijo. Para moverlo a un proyecto dedicado basta aplicar estas mismas migraciones al proyecto nuevo y actualizar `SUPABASE_URL`/`SUPABASE_KEY` en `frontend/index.html`.
+> ⚠️ **Hospedaje temporal:** el plan gratuito permite 2 proyectos activos y ambos están ocupados. El módulo se desplegó en `Rutepro` con aislamiento por prefijo. Para moverlo a un proyecto dedicado basta aplicar estas mismas migraciones al proyecto nuevo y actualizar `SUPABASE_URL`/`SUPABASE_KEY` en `frontend/app.js` (y el dominio en la CSP de `index.html`).
 
 ## Migraciones
 
@@ -18,6 +18,14 @@ Todo el backend del módulo vive en estas migraciones SQL. No hay lógica de neg
 |---|---|
 | `0001_pulso_ledger.sql` | Tablas (`polls`, `votes`, `ledger`), RLS, triggers de encadenado y de inmutabilidad, RPC `pulso_cast_vote`, vistas públicas (`results`, `heatmap` con k-anonimato), Realtime |
 | `0002_seed_demo.sql` | Consulta de demostración + votos de prueba emitidos vía la RPC real. **No usar en producción.** |
+| `0003_hardening.sql` | Funciones internas fuera de la API REST |
+| `0004_identidad_verificada.sql` | El voto exige cuenta confirmada (`auth.uid()`), rechaza sesiones anónimas y guarda la participación aparte del voto. **Pendiente de aplicar en el proyecto desplegado.** |
+
+Al aplicar `0004`, publicar a la vez el frontend nuevo: el anterior llama a una
+boleta que deja de existir. En Supabase → Authentication, activar *Confirm
+email*, agregar la URL del sitio a *Redirect URLs*, incluir `{{ .Token }}` en
+las plantillas de correo si se quiere código además de enlace, y configurar un
+SMTP propio (el de cortesía envía muy pocos correos por hora).
 
 ## Verificación de la cadena (auditoría externa)
 
@@ -43,7 +51,7 @@ from check_chain;
 
 Sin acceso SQL, el ledger completo se descarga como JSON desde el botón "Ver Datos Crudos" del dashboard (o vía la API REST pública de la tabla `pulso_ledger`) y la cadena se recomputa con cualquier implementación de SHA-256.
 
-## Pruebas negativas ejecutadas en el despliegue
+## Pruebas negativas ejecutadas en el despliegue (antes de `0004`)
 
 Ambas fallaron como se diseñó:
 
@@ -53,6 +61,6 @@ Ambas fallaron como se diseñó:
 ## Roadmap del backend
 
 - [ ] Proyecto Supabase dedicado (al liberar un slot del plan o subir de plan)
-- [ ] Edge Function `verify-device`: reto OTP por SMS (Supabase Auth) antes de aceptar la huella
+- [ ] Verificación por SMS o credencial oficial (un correo es fácil de duplicar)
 - [ ] Export batch periódico del ledger a Storage (JSON/CSV firmados)
 - [ ] Espejos externos del ledger para descentralizar la auditoría

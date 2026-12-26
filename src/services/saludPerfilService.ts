@@ -11,7 +11,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../firebase';
+import { auth, db, storage } from '../firebase';
 
 /**
  * Perfil de Salud ligado al CURP — no a una cuenta de la app.
@@ -37,8 +37,8 @@ export interface PerfilSalud {
   contactoFamiliar?: string;
   registradoPorRol: RolRegistro;
   uidVinculado?: string;
-  /** Requerido si registradoPorRol es practicante/trabajadora_social/promotor. */
-  codigoPersonal?: string;
+  /** uid de la sesión que creó el perfil. */
+  registradoPorUid?: string;
   /** Si el paciente autoriza que personal de otro centro vea su expediente sin ser urgencia. Default true al crear. */
   consentimientoActivo?: boolean;
 }
@@ -85,16 +85,43 @@ export class CodigoPersonalInvalidoError extends Error {
   }
 }
 
+/** El expediente existe pero esta sesión no puede abrirlo (o no se pudo crear). */
+export class ExpedienteNoAccesibleError extends Error {
+  constructor() {
+    super('No se pudo abrir ese expediente desde esta sesión.');
+    this.name = 'ExpedienteNoAccesibleError';
+  }
+}
+
+function uidActual(): string {
+  const uid = auth.currentUser?.uid;
+  if (!uid) throw new ExpedienteNoAccesibleError();
+  return uid;
+}
+
+/**
+ * El personal presenta su código una sola vez: abre una sesión de 12 horas
+ * ligada a su cuenta. El código nunca se guarda en el expediente, donde el
+ * paciente podría leerlo.
+ */
+export async function abrirSesionPersonal(codigo: string): Promise<void> {
+  try {
+    await setDoc(doc(db, 'personal_sesiones', uidActual()), { codigo, creadoEn: serverTimestamp() });
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') throw new CodigoPersonalInvalidoError();
+    throw err;
+  }
+}
+
 export async function obtenerPerfil(curp: string): Promise<PerfilSalud | null> {
   const snap = await getDoc(doc(db, 'perfiles_salud', curp.toUpperCase().trim()));
   return snap.exists() ? (snap.data() as PerfilSalud) : null;
 }
 
 /**
- * Crea el perfil si no existe. Si el rol requiere código de personal
- * (practicante/trabajadora_social/promotor) y el código es inválido o
- * inactivo, Firestore rechaza la escritura — se traduce ese rechazo en
- * un error legible para mostrar en la interfaz.
+ * Abre el perfil o lo crea si no existe. Firestore niega la lectura de un
+ * expediente ajeno igual que la de uno inexistente, así que no revela si un
+ * CURP tiene expediente. El personal debe llamar antes a abrirSesionPersonal.
  */
 export async function crearPerfilSiNoExiste(
   curp: string,
@@ -105,27 +132,37 @@ export async function crearPerfilSiNoExiste(
     throw new Error('El CURP no tiene un formato válido.');
   }
 
-  const existente = await obtenerPerfil(curpNorm);
-  if (existente) return existente;
+  const uid = uidActual();
+  try {
+    const existente = await obtenerPerfil(curpNorm);
+    if (existente) return existente;
+  } catch (err: any) {
+    if (err?.code !== 'permission-denied') throw err;
+  }
 
   const perfil: PerfilSalud & { creadoEn: unknown } = {
     curp: curpNorm,
     nombre: datos.nombre,
     registradoPorRol: datos.registradoPorRol,
+    registradoPorUid: uid,
     consentimientoActivo: true,
     creadoEn: serverTimestamp(),
     ...(datos.fechaNacimiento ? { fechaNacimiento: datos.fechaNacimiento } : {}),
     ...(datos.telefono ? { telefono: datos.telefono } : {}),
     ...(datos.contactoFamiliar ? { contactoFamiliar: datos.contactoFamiliar } : {}),
     ...(datos.uidVinculado ? { uidVinculado: datos.uidVinculado } : {}),
-    ...(datos.codigoPersonal ? { codigoPersonal: datos.codigoPersonal } : {}),
   };
 
   try {
     await setDoc(doc(db, 'perfiles_salud', curpNorm), perfil);
   } catch (err: any) {
-    if (err?.code === 'permission-denied') throw new CodigoPersonalInvalidoError();
-    throw err;
+    if (err?.code !== 'permission-denied') throw err;
+    // El personal con sesión sí puede aportar a un expediente existente,
+    // aunque no pueda leerlo: se trabaja con los datos que ya capturó.
+    if (['practicante', 'trabajadora_social', 'promotor'].includes(datos.registradoPorRol)) {
+      return { curp: curpNorm, nombre: datos.nombre, registradoPorRol: datos.registradoPorRol };
+    }
+    throw new ExpedienteNoAccesibleError();
   }
   return perfil;
 }
@@ -135,28 +172,29 @@ export async function subirDocumento(
   archivo: File,
   tipo: TipoDocumento,
   subidoPorRol: RolRegistro,
-  codigoPersonal?: string,
   descripcion?: string
 ): Promise<void> {
   const curpNorm = curp.toUpperCase().trim();
   const rutaArchivo = `salud/${curpNorm}/${Date.now()}-${archivo.name}`;
   const storageRef = ref(storage, rutaArchivo);
 
-  await uploadBytes(storageRef, archivo);
-  const urlArchivo = await getDownloadURL(storageRef);
-
   try {
+    // storage.rules exige quién sube; le permite obtener el enlace 5 minutos.
+    await uploadBytes(storageRef, archivo, {
+      contentType: archivo.type,
+      customMetadata: { subidoPor: uidActual() },
+    });
+    const urlArchivo = await getDownloadURL(storageRef);
     await addDoc(collection(db, 'perfiles_salud', curpNorm, 'documentos'), {
       tipo,
       urlArchivo,
       nombreArchivo: archivo.name,
       ...(descripcion ? { descripcion } : {}),
       subidoPorRol,
-      ...(codigoPersonal ? { codigoPersonal } : {}),
       fecha: serverTimestamp(),
     });
   } catch (err: any) {
-    if (err?.code === 'permission-denied') throw new CodigoPersonalInvalidoError();
+    if (err?.code === 'permission-denied' || err?.code === 'storage/unauthorized') throw new ExpedienteNoAccesibleError();
     throw err;
   }
 }
@@ -174,15 +212,13 @@ export async function registrarConsulta(
   curp: string,
   resumen: string,
   nivelTriage: NivelTriage,
-  atendidoPorRol: RolRegistro,
-  codigoPersonal?: string
+  atendidoPorRol: RolRegistro
 ): Promise<void> {
   const curpNorm = curp.toUpperCase().trim();
   await addDoc(collection(db, 'perfiles_salud', curpNorm, 'consultas'), {
     resumen: resumen.slice(0, 3000),
     nivelTriage,
     atendidoPorRol,
-    ...(codigoPersonal ? { codigoPersonal } : {}),
     fecha: serverTimestamp(),
   });
 }

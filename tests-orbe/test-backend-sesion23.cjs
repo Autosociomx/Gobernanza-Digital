@@ -493,6 +493,21 @@ async function test(name, fn) {
     assert(big50.nextCursor, 'con 55 y limit 50 hay nextCursor');
   });
 
+  await test('S24-A. los códigos erróneos gastan el límite por IP: el intento 21 -> 429', async () => {
+    const m = await makeReport();
+    const intentos = [
+      [addEvidence, 'DEP-MALO', 401], [addRating, 'AUT-MALO', 401], [deleteReport, 'MOD-MALO', 401],
+    ];
+    for (const [i, [fn, token, esperado]] of intentos.entries()) {
+      const ip = '192.0.2.' + (150 + i);
+      let res;
+      for (let n = 0; n < 20; n++) res = await post(fn, { folio: m.folio }, { ip, headers: { Authorization: 'Bearer ' + token } });
+      assertEq(res.statusCode, esperado, 'intento 20 ' + token);
+      res = await post(fn, { folio: m.folio }, { ip, headers: { Authorization: 'Bearer ' + token } });
+      assertEq(res.statusCode, 429, 'intento 21 ' + token);
+    }
+  });
+
   await test('GPT-12. límites de velocidad: 1/minuto y 5/hora en create -> 429 (A-2)', async () => {
     freshStore();
     const ip = '192.0.2.99';

@@ -77,6 +77,18 @@ service cloud.firestore {
              data.role in ['admin', 'editor', 'viewer', 'citizen'];
     }
 
+    // Marcas de confianza: el titular no puede ponérselas a sí mismo.
+    function sinMarcasDeConfianza(data) {
+      return data.role == 'citizen' &&
+             data.get('registrationVerified', false) == false &&
+             !('verifiedBy' in data);
+    }
+
+    function noTocaMarcasDeConfianza() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['role', 'registrationVerified', 'verifiedBy']);
+    }
+
     function isValidNeighborhoodNetwork(data) {
       return hasRequiredFields(['name', 'colony', 'leaderId', 'leaderName', 'createdAt']) &&
              data.name is string && data.colony is string &&
@@ -138,25 +150,62 @@ service cloud.firestore {
       return curp is string && curp.matches('^[A-Z]{4}[0-9]{6}[A-Z]{6}[0-9A-Z][0-9]$');
     }
 
-    // El código de personal nunca es legible directamente por el cliente
-    // (personal_salud tiene allow read, write: if false). Solo se valida
-    // aquí, dentro de la regla de escritura de otro documento.
+    // El código de personal nunca es legible por el cliente (personal_salud
+    // tiene allow read, write: if false) y NUNCA se copia al expediente: ahí
+    // el paciente podría leerlo y usarlo. El personal lo presenta una vez en
+    // personal_sesiones/{su uid}; desde entonces se reconoce por su sesión.
     function esCodigoPersonalValido(codigo) {
       return codigo is string && codigo.size() > 0 &&
         exists(/databases/$(database)/documents/personal_salud/$(codigo)) &&
         get(/databases/$(database)/documents/personal_salud/$(codigo)).data.activo == true;
     }
 
+    // Sesión de personal de menos de 12 horas y con código todavía activo:
+    // desactivar un código en la consola corta el acceso de inmediato.
+    function esPersonalActivo() {
+      return exists(/databases/$(database)/documents/personal_sesiones/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/personal_sesiones/$(request.auth.uid)).data.creadoEn > request.time - duration.value(12, 'h') &&
+        esCodigoPersonalValido(get(/databases/$(database)/documents/personal_sesiones/$(request.auth.uid)).data.codigo);
+    }
+
+    function perfilSalud(curp) {
+      return get(/databases/$(database)/documents/perfiles_salud/$(curp)).data;
+    }
+
+    function esPacienteVinculado(curp) {
+      return perfilSalud(curp).get('uidVinculado', '') == request.auth.uid;
+    }
+
+    // Quien escribe en un expediente debe ser quien dice ser.
+    function puedeAportar(rol, curp) {
+      return (rol == 'paciente' && esPacienteVinculado(curp)) ||
+             (rol == 'familiar' && perfilSalud(curp).registradoPorRol == 'familiar' &&
+               perfilSalud(curp).get('registradoPorUid', '') == request.auth.uid) ||
+             (rol in ['practicante', 'trabajadora_social', 'promotor'] && esPersonalActivo());
+    }
+
     function puedeRegistrarPerfilSalud(data) {
-      return (data.registradoPorRol == 'paciente' && data.uidVinculado == request.auth.uid) ||
-             (data.registradoPorRol == 'familiar') ||
-             (data.registradoPorRol in ['practicante', 'trabajadora_social', 'promotor'] &&
-               'codigoPersonal' in data && esCodigoPersonalValido(data.codigoPersonal));
+      return data.registradoPorUid == request.auth.uid &&
+             !('codigoPersonal' in data) &&
+             ((data.registradoPorRol == 'paciente' && data.uidVinculado == request.auth.uid) ||
+              (data.registradoPorRol == 'familiar' && !('uidVinculado' in data)) ||
+              (data.registradoPorRol in ['practicante', 'trabajadora_social', 'promotor'] &&
+                !('uidVinculado' in data) && esPersonalActivo()));
+    }
+
+    // Editar datos de contacto. La identidad y la propiedad del expediente
+    // (curp, uidVinculado, quién lo registró) solo las cambia un admin.
+    function puedeEditarContacto() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['nombre', 'fechaNacimiento', 'telefono', 'contactoFamiliar', 'actualizadoEn']) &&
+        (resource.data.get('uidVinculado', '') == request.auth.uid ||
+         (resource.data.registradoPorRol == 'familiar' && resource.data.get('registradoPorUid', '') == request.auth.uid) ||
+         esPersonalActivo());
     }
 
     function isValidPerfilSalud(data) {
       return hasRequiredFields(['curp', 'nombre', 'registradoPorRol', 'creadoEn']) &&
-             hasOnlyAllowedFields(['curp', 'nombre', 'fechaNacimiento', 'telefono', 'contactoFamiliar', 'registradoPorRol', 'codigoPersonal', 'creadoEn', 'actualizadoEn', 'uidVinculado', 'consentimientoActivo']) &&
+             hasOnlyAllowedFields(['curp', 'nombre', 'fechaNacimiento', 'telefono', 'contactoFamiliar', 'registradoPorRol', 'codigoPersonal', 'creadoEn', 'actualizadoEn', 'uidVinculado', 'registradoPorUid', 'consentimientoActivo']) &&
              esCurpValido(data.curp) &&
              data.nombre is string && data.nombre.size() > 0 && data.nombre.size() < 150 &&
              data.registradoPorRol in ['paciente', 'familiar', 'practicante', 'trabajadora_social', 'promotor'] &&
@@ -178,7 +227,7 @@ service cloud.firestore {
     }
 
     function puedeCambiarConsentimiento() {
-      return isAdmin() || resource.data.uidVinculado == request.auth.uid;
+      return isAdmin() || resource.data.get('uidVinculado', '') == request.auth.uid;
     }
 
     function isValidAccesoSalud(data) {
@@ -191,22 +240,21 @@ service cloud.firestore {
 
     function isValidDocumentoSalud(data, curp) {
       return hasRequiredFields(['tipo', 'urlArchivo', 'subidoPorRol', 'fecha']) &&
-             hasOnlyAllowedFields(['tipo', 'urlArchivo', 'nombreArchivo', 'descripcion', 'subidoPorRol', 'codigoPersonal', 'fecha']) &&
+             hasOnlyAllowedFields(['tipo', 'urlArchivo', 'nombreArchivo', 'descripcion', 'subidoPorRol', 'fecha']) &&
              data.tipo in ['rayos_x', 'laboratorio', 'receta', 'otro'] &&
-             data.urlArchivo is string && data.urlArchivo.size() > 0 &&
-             (
-               (data.subidoPorRol in ['practicante', 'trabajadora_social', 'promotor'] &&
-                 'codigoPersonal' in data && esCodigoPersonalValido(data.codigoPersonal)) ||
-               (data.subidoPorRol in ['paciente', 'familiar'] &&
-                 get(/databases/$(database)/documents/perfiles_salud/$(curp)).data.uidVinculado == request.auth.uid)
-             );
+             // Se abre como enlace: solo archivos de Firebase Storage.
+             data.urlArchivo is string && data.urlArchivo.matches('^https://firebasestorage[.]googleapis[.]com/.*') &&
+             data.fecha == request.time &&
+             puedeAportar(data.subidoPorRol, curp);
     }
 
-    function isValidConsultaSalud(data) {
+    function isValidConsultaSalud(data, curp) {
       return hasRequiredFields(['resumen', 'atendidoPorRol', 'fecha']) &&
-             hasOnlyAllowedFields(['resumen', 'nivelTriage', 'atendidoPorRol', 'codigoPersonal', 'fecha']) &&
-             data.resumen is string && data.resumen.size() < 3000 &&
-             (!('nivelTriage' in data) || data.nivelTriage in ['ROJO', 'AMARILLO', 'VERDE', null]);
+             hasOnlyAllowedFields(['resumen', 'nivelTriage', 'atendidoPorRol', 'fecha']) &&
+             data.resumen is string && data.resumen.size() <= 3000 &&
+             (!('nivelTriage' in data) || data.nivelTriage in ['ROJO', 'AMARILLO', 'VERDE', null]) &&
+             data.fecha == request.time &&
+             puedeAportar(data.atendidoPorRol, curp);
     }
 
     // ---------------------------------------------------------------
@@ -218,17 +266,12 @@ service cloud.firestore {
     // ---------------------------------------------------------------
 
     function puedeCrearCita(data) {
-      return (data.creadoPorRol == 'paciente' &&
-                exists(/databases/$(database)/documents/perfiles_salud/$(data.curp)) &&
-                get(/databases/$(database)/documents/perfiles_salud/$(data.curp)).data.uidVinculado == request.auth.uid) ||
-             (data.creadoPorRol == 'familiar') ||
-             (data.creadoPorRol in ['practicante', 'trabajadora_social', 'promotor'] &&
-               'codigoPersonal' in data && esCodigoPersonalValido(data.codigoPersonal));
+      return !('codigoPersonal' in data) && puedeAportar(data.creadoPorRol, data.curp);
     }
 
     function esPacienteVinculadoDeCita(data) {
       return exists(/databases/$(database)/documents/perfiles_salud/$(data.curp)) &&
-        get(/databases/$(database)/documents/perfiles_salud/$(data.curp)).data.uidVinculado == request.auth.uid;
+        esPacienteVinculado(data.curp);
     }
 
     function isValidCitaSalud(data) {
@@ -241,27 +284,84 @@ service cloud.firestore {
              data.creadoPorRol in ['paciente', 'familiar', 'practicante', 'trabajadora_social', 'promotor'];
     }
 
+    function isValidRedVecinal(data) {
+      return isValidNeighborhoodNetwork(data) &&
+             hasOnlyAllowedFields(['name', 'colony', 'leaderId', 'leaderName', 'memberCount', 'createdAt']);
+    }
+
+    // Catálogo de beneficios. Debe coincidir con src/components/CanjesView.tsx.
+    function costoBeneficio(id) {
+      return {'b1': 500, 'b2': 750, 'b3': 200, 'b4': 300}.get(id, 0);
+    }
+
+    // Canje y descuento viajan en el mismo lote: ninguno existe sin el otro,
+    // el precio sale del catálogo y cada canje descuenta una sola vez.
+    function esCanjePagado(userId, canjeId, data) {
+      return costoBeneficio(data.beneficioId) > 0 &&
+             data.cost == costoBeneficio(data.beneficioId) &&
+             data.keys().hasOnly(['beneficioId', 'label', 'cost', 'code', 'createdAt']) &&
+             data.label is string && data.label.size() < 100 &&
+             data.code == 'CANJE-' + canjeId &&
+             data.createdAt == request.time &&
+             getAfter(/databases/$(database)/documents/puntos/$(userId)).data.ultimoCanje == canjeId &&
+             getAfter(/databases/$(database)/documents/puntos/$(userId)).data.total ==
+               get(/databases/$(database)/documents/puntos/$(userId)).data.total - data.cost;
+    }
+
+    function esDescuentoPorCanje(userId) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['total', 'ultimoCanje']) &&
+             request.resource.data.total >= 0 &&
+             !exists(/databases/$(database)/documents/canjes/$(userId)/lista/$(request.resource.data.ultimoCanje)) &&
+             request.resource.data.total == resource.data.total -
+               getAfter(/databases/$(database)/documents/canjes/$(userId)/lista/$(request.resource.data.ultimoCanje)).data.cost;
+    }
+
+    // Reporte de "ciudadano auditor". Puede ser anónimo: se guarda 'ANONIMO'
+    // en lugar del uid, y nadie salvo un admin puede leerlo.
+    function isValidAuditoriaCiudadana(data) {
+      return hasRequiredFields(['uid', 'dependencia', 'calificacion', 'intentoCorrupcion', 'timestamp', 'estado', 'folioAuditoria']) &&
+             hasOnlyAllowedFields(['uid', 'dependencia', 'tramite', 'calificacion', 'tiempoEspera', 'intentoCorrupcion', 'comentarios', 'timestamp', 'estado', 'folioAuditoria']) &&
+             data.uid in ['ANONIMO', request.auth.uid] &&
+             data.dependencia is string && data.dependencia.size() < 150 &&
+             (!('tramite' in data) || (data.tramite is string && data.tramite.size() < 300)) &&
+             (!('comentarios' in data) || (data.comentarios is string && data.comentarios.size() < 5000)) &&
+             data.calificacion is int && data.calificacion >= 1 && data.calificacion <= 5 &&
+             data.intentoCorrupcion is bool &&
+             data.estado == 'recibido' && data.timestamp == request.time &&
+             data.folioAuditoria is string && data.folioAuditoria.size() < 40;
+    }
+
+    // El contador sube de uno en uno y solo junto con un comentario propio nuevo.
+    function esConteoDeComentarioPropio(threadId) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount', 'ultimoComentario']) &&
+             request.resource.data.commentCount == resource.data.get('commentCount', 0) + 1 &&
+             !exists(/databases/$(database)/documents/forum_threads/$(threadId)/comments/$(request.resource.data.ultimoComentario)) &&
+             getAfter(/databases/$(database)/documents/forum_threads/$(threadId)/comments/$(request.resource.data.ultimoComentario)).data.authorId == request.auth.uid;
+    }
+
     // ===============================================================
     // Rules
     // ===============================================================
 
     match /infrastructure/{assetId} {
       allow read: if true;
-      allow create: if isAuthenticated() && isValidInfrastructure(request.resource.data);
-      allow update: if isAuthenticated() && isValidInfrastructure(request.resource.data);
+      allow create: if isEditor() && isValidInfrastructure(request.resource.data);
+      allow update: if isEditor() && isValidInfrastructure(request.resource.data);
       allow delete: if isAdmin();
     }
 
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
-      allow create: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(userId) && request.resource.data.role == 'citizen' || isAdmin());
-      allow update: if isAuthenticated() && isValidUser(request.resource.data) && (isOwner(userId) && request.resource.data.role == resource.data.role || isAdmin());
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && ((isOwner(userId) && sinMarcasDeConfianza(request.resource.data)) || isAdmin());
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && ((isOwner(userId) && noTocaMarcasDeConfianza()) || isAdmin());
+      // Derecho de cancelación: el Centro de Seguridad borra la cuenta.
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
     match /departments/{deptId} {
       allow read: if true;
-      allow create: if isAuthenticated() && isValidDepartment(request.resource.data);
-      allow update: if isAuthenticated() && isValidDepartment(request.resource.data);
+      allow create: if isEditor() && isValidDepartment(request.resource.data);
+      allow update: if isEditor() && isValidDepartment(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -276,7 +376,7 @@ service cloud.firestore {
       allow update: if isAuthenticated() && (
         (isOwner(resource.data.authorId) && isValidForumThread(request.resource.data)) ||
         isAdmin() ||
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount']))
+        esConteoDeComentarioPropio(threadId)
       );
       allow delete: if isAdmin() || (isAuthenticated() && isOwner(resource.data.authorId));
 
@@ -289,13 +389,14 @@ service cloud.firestore {
 
     match /neighborhood_networks/{networkId} {
       allow read: if true;
-      allow create: if isAuthenticated();
-      allow update: if isAuthenticated();
+      allow create, update: if isEditor() && isValidRedVecinal(request.resource.data);
     }
 
     match /tramites/{tramiteId} {
       allow read, delete: if isAuthenticated() && request.auth.uid == resource.data.uid;
-      allow create, update: if isAuthenticated() && request.auth.uid == request.resource.data.uid;
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.uid;
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.uid &&
+        request.resource.data.uid == resource.data.uid;
     }
 
     match /expediente_unico/{userId} {
@@ -303,16 +404,21 @@ service cloud.firestore {
     }
 
     match /puntos/{userId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+      allow read, delete: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (isOwner(userId) && esDescuentoPorCanje(userId));
     }
 
     match /canjes/{userId}/lista/{canjeId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && esCanjePagado(userId, canjeId, request.resource.data);
+      allow update, delete: if isAdmin();
     }
 
     match /auditorias_ciudadanas/{auditId} {
-      allow read, create: if isAuthenticated();
-      allow update, delete: if isAdmin();
+      // Denuncia que puede ser anónima: buzón público declarado en Centinela.
+      allow create: if isAuthenticated() && isValidAuditoriaCiudadana(request.resource.data);
+      allow read, update, delete: if isAdmin();
     }
 
     // personal_salud: nunca legible ni escribible directamente por el
@@ -323,30 +429,44 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Credencial temporal del personal: la abre con su código y es solo suya.
+    match /personal_sesiones/{userId} {
+      allow create, update: if isOwner(userId) &&
+        hasOnlyAllowedFields(['codigo', 'creadoEn']) &&
+        request.resource.data.creadoEn == request.time &&
+        esCodigoPersonalValido(request.resource.data.codigo);
+      allow delete: if isOwner(userId);
+      allow read: if false;
+    }
+
     match /perfiles_salud/{curp} {
       // "list" no se permite: nadie puede enumerar todos los perfiles.
-      // "get" requiere sesión y conocer el CURP exacto (no navegable).
-      allow get: if isAuthenticated();
+      // "get": el paciente vinculado, el familiar que lo registró, o personal
+      // con cuenta editor/admin (deja constancia en la bitácora de accesos).
+      allow get: if isEditor() || (isAuthenticated() &&
+        (resource.data.get('uidVinculado', '') == request.auth.uid ||
+         (resource.data.registradoPorRol == 'familiar' && resource.data.get('registradoPorUid', '') == request.auth.uid)));
       allow create: if isAuthenticated() && isValidPerfilSalud(request.resource.data) &&
+        request.resource.data.curp == curp &&
         puedeRegistrarPerfilSalud(request.resource.data);
       allow update: if isAuthenticated() && isValidPerfilSalud(request.resource.data) &&
         (afectaConsentimiento()
           ? (soloCambiaConsentimiento() && puedeCambiarConsentimiento())
-          : (puedeRegistrarPerfilSalud(request.resource.data) || isAdmin()));
+          : (puedeEditarContacto() || isAdmin()));
 
       match /documentos/{docId} {
         // Solo el paciente vinculado o un admin pueden releer/listar
         // documentos ya guardados; el personal que los sube no conserva
         // acceso de lectura permanente (principio de necesidad de saber).
         allow get, list: if isAdmin() ||
-          get(/databases/$(database)/documents/perfiles_salud/$(curp)).data.uidVinculado == request.auth.uid;
+          esPacienteVinculado(curp);
         allow create: if isAuthenticated() && isValidDocumentoSalud(request.resource.data, curp);
       }
 
       match /consultas/{consultaId} {
         allow get, list: if isAdmin() ||
-          get(/databases/$(database)/documents/perfiles_salud/$(curp)).data.uidVinculado == request.auth.uid;
-        allow create: if isAuthenticated() && isValidConsultaSalud(request.resource.data);
+          esPacienteVinculado(curp);
+        allow create: if isAuthenticated() && isValidConsultaSalud(request.resource.data, curp);
       }
 
       match /accesos/{accesoId} {
@@ -356,7 +476,7 @@ service cloud.firestore {
         // en la app (mismo rol editor/admin que ya gestiona citas_salud);
         // solo el paciente vinculado o un admin pueden leerla.
         allow get, list: if isAdmin() ||
-          get(/databases/$(database)/documents/perfiles_salud/$(curp)).data.uidVinculado == request.auth.uid;
+          esPacienteVinculado(curp);
         allow create: if isEditor() && isValidAccesoSalud(request.resource.data);
       }
     }

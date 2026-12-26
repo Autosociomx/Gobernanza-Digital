@@ -2,7 +2,7 @@
 
 Justificación técnica del diseño: por qué el sistema es confiable a escala estatal, por qué se eligió Supabase/Postgres sobre Firebase, y cómo se expande.
 
-> **Estado:** el backend descrito aquí está **implementado y desplegado** (migraciones en [`supabase/migrations/`](./supabase/migrations/), verificación en [`supabase/README.md`](./supabase/README.md)). La consulta activa es una demo con datos de prueba; la atestación fuerte de dispositivo (OTP/biometría) está en roadmap.
+> **Estado:** el backend descrito aquí está **implementado y desplegado** (migraciones en [`supabase/migrations/`](./supabase/migrations/), verificación en [`supabase/README.md`](./supabase/README.md)). La consulta activa es una demo con datos de prueba; el voto con correo confirmado (`0004_identidad_verificada.sql`) está en el repositorio, pendiente de aplicar.
 
 ---
 
@@ -22,7 +22,7 @@ El monorepo Gobernanza Digital usa Firebase; este módulo usa Supabase deliberad
 
 | Garantía | Con Firebase | Con Supabase/Postgres | Por qué gana Postgres |
 |---|---|---|---|
-| Un dispositivo = un voto | ID de documento = hash + reglas | `PRIMARY KEY (poll_id, device_hash)` | La unicidad es una propiedad física de la tabla; no hay código que saltarse |
+| Una cuenta = un voto | ID de documento = hash + reglas | `PRIMARY KEY (poll_id, user_id)` | La unicidad es una propiedad física de la tabla; no hay código que saltarse |
 | Append-only | Reglas `allow update, delete: if false` | `REVOKE` + triggers que rechazan mutaciones **para todos los roles, incluido `service_role`** | En Firestore el Admin SDK ignora las reglas; aquí ni la conexión administrativa puede editar (verificado en despliegue) |
 | Ledger encadenado | Cloud Function *después* del voto | Trigger en la **misma transacción** del voto | "Todo voto está en el ledger" pasa de promesa a invariante transaccional |
 | Agregados con k-anonimato | Código de agregación a mano | Vista SQL con `HAVING count(*) >= k` | Una consulta de 10 líneas, auditable leyendo el repo |
@@ -57,6 +57,8 @@ Cada voto dispara el trigger `pulso_chain`, que anexa al ledger un registro con 
 
 Alterar un registro histórico rompe la cadena hacia adelante y es detectable por **cualquier** auditor que recompute los hashes — la consulta exacta está en [`supabase/README.md`](./supabase/README.md). Además, los triggers `pulso_*_immutable` rechazan `UPDATE`/`DELETE` para todos los roles: en el despliegue se verificó que incluso la conexión administrativa recibe `registro append-only — UPDATE no permitido`.
 
+> Desde `0004`, la unicidad la impone `pulso_participaciones (poll_id, user_id)` con la identidad de Supabase Auth. `device_hash` pasa a ser un identificador al azar que no enlaza el voto con la cuenta.
+
 ### 3.3 Privacidad: anonimización en tres capas
 
 1. El cliente solo transmite código postal — nunca coordenadas, nombre, teléfono ni CURP.
@@ -75,7 +77,7 @@ El dashboard es HTML estático servido por CDN que se conecta con la clave publi
 |---|---|---|
 | Lecturas del dashboard | Picos de ~50k usuarios simultáneos en cortes | CDN estático + vistas agregadas: las lecturas nunca tocan la tabla de votos fila por fila |
 | Escrituras de voto | ~1.3M electores en Nayarit, distribuidos en semanas | Un voto = 1 INSERT + 1 append serializado; Postgres sostiene miles de transacciones/s, órdenes de magnitud sobre el pico realista |
-| Verificación OTP (roadmap) | Ráfagas en horas pico | Supabase Auth escala el envío; el reto es idempotente por huella de dispositivo |
+| Verificación OTP | Ráfagas en horas pico | Supabase Auth escala el envío; el reto es idempotente por cuenta |
 | Auditoría externa | Descargas del ledger completo | API REST pública de `pulso_ledger` + descarga JSON desde el dashboard; los auditores no compiten con los votantes |
 
 El principio rector: **la ruta caliente (lecturas públicas) está desacoplada de la ruta crítica (escrituras de voto)**. Si el volumen creciera hasta que las vistas en vivo pesen, el paso siguiente es materializarlas (`materialized view` + `refresh` por trigger o cron) sin tocar nada más.
@@ -86,7 +88,7 @@ El principio rector: **la ruta caliente (lecturas públicas) está desacoplada d
 
 - **Otros estados:** replicar "Pulso Jalisco" es aplicar las mismas migraciones con otro prefijo o en otro proyecto Supabase. El esquema no cambia.
 - **Otras consultas:** `pulso_polls` separa la *pregunta* de los *votos*; presupuestos participativos o consultas municipales son un `INSERT` en `polls`, no un desarrollo.
-- **Verificación más fuerte:** la huella es un módulo intercambiable — hoy `localStorage` + SHA-256 (prototipo); siguiente paso OTP por SMS con Supabase Auth; después credencial verificable (W3C VC) — sin tocar el ledger ni el esquema.
+- **Verificación más fuerte:** la identidad la pone Supabase Auth — hoy correo confirmado; siguiente paso SMS; después credencial verificable (W3C VC) — sin tocar el ledger ni el esquema.
 - **Descentralización del ledger:** el formato encadenado permite espejar el log en réplicas externas (universidades, IPFS) sin cambiar el formato de los registros; el export batch firmado está en el roadmap.
 - **Proyecto dedicado:** hoy el módulo vive aislado por prefijo en un proyecto compartido (límite del plan gratuito); moverlo es re-aplicar las migraciones y cambiar dos constantes en el frontend.
 
@@ -94,7 +96,7 @@ El principio rector: **la ruta caliente (lecturas públicas) está desacoplada d
 
 Ser open source obliga a ser honestos sobre lo que el sistema **no** garantiza:
 
-- La huella actual (`localStorage`) se evade borrando el almacenamiento del navegador; mitiga duplicados casuales, no ataques deliberados. El OTP por SMS eleva el costo; no lo elimina (una persona con varios teléfonos sigue pudiendo votar varias veces).
+- Una cuenta no es una persona: quien tenga varios correos puede votar varias veces. Es mucho más caro que fabricar huellas (cada voto exige confirmar un correo), pero esto mide opinión, no es una elección. Quien administra la base ve quién participó, no qué votó.
 - El superusuario de la base podría, en teoría, eliminar los triggers de inmutabilidad — pero no podría reescribir la historia sin romper la cadena de hashes que los auditores externos ya descargaron. La defensa final es la replicación externa del ledger, no la confianza en el operador.
 - Es un **ejercicio de opinión ciudadana**: no tiene, ni pretende tener, validez electoral oficial. La autoridad electoral es el INE / IEEN.
 - La representatividad depende de la penetración de smartphones; los resultados deben leerse como tendencia digital, no como proyección del padrón.

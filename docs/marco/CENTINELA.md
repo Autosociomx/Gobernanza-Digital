@@ -44,7 +44,13 @@ Semáforo: **ROJO** hay errores · **AMARILLO** solo advertencias · **VERDE** s
   que conoce, no fallas de lógica nuevas.
 - No ve lo desplegado. Las reglas de Firestore activas pueden diferir de las
   del repositorio: hay que publicarlas y compararlas en la consola.
+- No ejecuta las reglas. Eso lo hace `npm run test:reglas` con intentos de
+  ataque reales contra el emulador.
 - No bloquea ataques en vivo ni vigila tráfico.
+- La única excepción declarada es `/auditorias_ciudadanas` (`BUZONES_PUBLICOS`
+  en el motor): acepta denuncias anónimas, pero solo un admin las lee.
+- En SQL cuenta la última versión de cada función: una migración aplicada no
+  se edita, se corrige con otra.
 - La deuda se registra por regla y lugar: si un punto ya conocido empeora,
   CI no lo distingue.
 - Las vulnerabilidades de dependencias las cubren `npm audit` y Dependabot.

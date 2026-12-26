@@ -56,6 +56,11 @@ exports.handler = withHandler(async (event, _context, cors) => {
     return util.errorResponse(401, 'Falta el código para borrar este reporte.', origin);
   }
 
+  // Antes de verificar: cada código erróneo también gasta el límite por IP.
+  const ip = security.getClientIp(event);
+  const perIp = await rate.checkRateLimit(store, 'mutations', ip, 20, 60 * 60 * 1000);
+  if (!perIp.allowed) return rateLimitResponse(perIp.retryAfter, origin);
+
   // El prefijo del código decide el camino: AUT- es autor de algún
   // reporte (si no es el de este, 403); MOD- es moderación; cualquier
   // otro (p. ej. DEP-) no autoriza un borrado -> 401.
@@ -82,9 +87,6 @@ exports.handler = withHandler(async (event, _context, cors) => {
     return util.errorResponse(401, 'El código no es válido para borrar este reporte.', origin);
   }
 
-  const ip = security.getClientIp(event);
-  const perIp = await rate.checkRateLimit(store, 'mutations', ip, 20, 60 * 60 * 1000);
-  if (!perIp.allowed) return rateLimitResponse(perIp.retryAfter, origin);
   const perFolio = await rate.checkRateLimitForFolio(store, 'mutations', report.folio, 20, 60 * 60 * 1000);
   if (!perFolio.allowed) return rateLimitResponse(perFolio.retryAfter, origin);
 

@@ -3,9 +3,8 @@
 //
 // MÉTODO EXACTO (etiqueta honesta):
 //   "simulación de entorno navegador en Node, NO es navegador real ni teléfono"
-//   Se lee ~/workspace/tepic-orbe-deploy/public/orbe/index.html y se extrae
-//   VERBATIM su único <script> principal (IIFE `(() => { ... })();`). Se imprime
-//   el SHA-256 del bloque extraído. Se carga íntegro en un contexto `vm` con
+//   Se lee VERBATIM public/orbe/orbe-app.js, el script principal de la página
+//   (IIFE `(() => { ... })();`). Se imprime su SHA-256. Se carga íntegro en un contexto `vm` con
 //   stubs mínimos de window/document/localStorage/navigator/crypto (WebCrypto
 //   real vía crypto.webcrypto). NINGUNA línea del código se altera. Única
 //   adición, documentada: antes del `})();` de cierre se expone
@@ -40,9 +39,9 @@ const vm = require('vm');
 const crypto = require('crypto');
 const assert = require('assert');
 
-const HOME = process.env.HOME || '/home/hatch';
-const WORKTREE = path.join(HOME, 'workspace/tepic-orbe-deploy');
-const HTML_FILE = path.join(WORKTREE, 'public/orbe/index.html');
+const RAIZ = path.join(__dirname, '..');
+const HTML_FILE = path.join(RAIZ, 'public/orbe/index.html');
+const SCRIPT_FILE = path.join(RAIZ, 'public/orbe/orbe-app.js');
 
 function sha256(s) { return crypto.createHash('sha256').update(s, 'utf8').digest('hex'); }
 
@@ -205,16 +204,11 @@ sandbox.crypto = crypto.webcrypto;
 vm.createContext(sandbox);
 
 // ---------------------------------------------------------------------------
-// Extracción VERBATIM del script real de public/orbe/index.html
+// Script real de la página, sin alterar
 // ---------------------------------------------------------------------------
-const html = fs.readFileSync(HTML_FILE, 'utf8');
-const scriptOpen = html.indexOf('<script>\n(() => {');
-if (scriptOpen === -1) throw new Error('no se encontró el <script> principal en el HTML');
-const scriptStart = scriptOpen + '<script>\n'.length;
-const scriptEnd = html.indexOf('</script>', scriptStart);
-if (scriptEnd === -1) throw new Error('no se encontró el </script> del script principal');
-const pageScript = html.slice(scriptStart, scriptEnd);
-console.log('Script real extraído de public/orbe/index.html (rama orbe-sesion23-hardening)');
+const pageScript = fs.readFileSync(SCRIPT_FILE, 'utf8');
+const html = fs.readFileSync(HTML_FILE, 'utf8') + pageScript;
+console.log('Script real leído de public/orbe/orbe-app.js');
 console.log('  bytes: ' + Buffer.byteLength(pageScript, 'utf8'));
 console.log('  sha256: ' + sha256(pageScript));
 assert.ok(pageScript.trimStart().startsWith('(() => {'), 'el script debe empezar con la IIFE');
@@ -761,7 +755,7 @@ function textOf(node) {
   });
 
   await test('F23.13 textos raíz honestos en PlatformLanding.tsx: los 5 viejos fuera, la leyenda dentro', () => {
-    const tsx = fs.readFileSync(path.join(WORKTREE, 'src/components/PlatformLanding.tsx'), 'utf8');
+    const tsx = fs.readFileSync(path.join(RAIZ, 'src/components/PlatformLanding.tsx'), 'utf8');
     const viejos = [
       'Gobernanza Digital Certificada por Ley',
       'Trámites 100% digitales con acuse con validez jurídica',

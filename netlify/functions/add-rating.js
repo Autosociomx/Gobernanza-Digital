@@ -61,6 +61,11 @@ exports.handler = withHandler(async (event, _context, cors) => {
   if (!token) {
     return util.errorResponse(401, 'Falta el código del autor.', origin);
   }
+  // Antes de verificar: cada código erróneo también gasta el límite por IP.
+  const ip = security.getClientIp(event);
+  const perIp = await rate.checkRateLimit(store, 'mutations', ip, 20, 60 * 60 * 1000);
+  if (!perIp.allowed) return rateLimitResponse(perIp.retryAfter, origin);
+
   const check = codes.verifyAuthorCode(token, report);
   if (check.reason === 'config') {
     return util.errorResponse(503, 'Configuración incompleta.', origin);
@@ -69,9 +74,6 @@ exports.handler = withHandler(async (event, _context, cors) => {
     return util.errorResponse(401, 'El código del autor no es válido.', origin);
   }
 
-  const ip = security.getClientIp(event);
-  const perIp = await rate.checkRateLimit(store, 'mutations', ip, 20, 60 * 60 * 1000);
-  if (!perIp.allowed) return rateLimitResponse(perIp.retryAfter, origin);
   const perFolio = await rate.checkRateLimitForFolio(store, 'mutations', report.folio, 20, 60 * 60 * 1000);
   if (!perFolio.allowed) return rateLimitResponse(perFolio.retryAfter, origin);
 

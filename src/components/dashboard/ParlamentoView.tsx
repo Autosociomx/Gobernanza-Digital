@@ -21,7 +21,7 @@ import {
   addDoc, 
   serverTimestamp, 
   doc, 
-  updateDoc, 
+  writeBatch, 
   increment,
   deleteDoc
 } from 'firebase/firestore';
@@ -344,7 +344,9 @@ function ThreadDetail({ thread, onBack }: { thread: Thread, onBack: () => void }
     setSubmitting(true);
     try {
       const commentPath = `forum_threads/${thread.id}/comments`;
-      await addDoc(collection(db, commentPath), {
+      const comentario = doc(collection(db, commentPath));
+      const lote = writeBatch(db);
+      lote.set(comentario, {
         threadId: thread.id,
         content: newComment,
         authorId: auth.currentUser?.uid || 'anonymous',
@@ -352,10 +354,12 @@ function ThreadDetail({ thread, onBack }: { thread: Thread, onBack: () => void }
         createdAt: serverTimestamp()
       });
       
-      // Update comment count on thread
-      await updateDoc(doc(db, 'forum_threads', thread.id), {
-        commentCount: increment(1)
+      // El contador solo puede subir junto con un comentario real (firestore.rules)
+      lote.update(doc(db, 'forum_threads', thread.id), {
+        commentCount: increment(1),
+        ultimoComentario: comentario.id
       });
+      await lote.commit();
 
       setNewComment('');
     } catch (error) {

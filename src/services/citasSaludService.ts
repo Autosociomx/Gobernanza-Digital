@@ -18,7 +18,7 @@ import type { RolRegistro } from './saludPerfilService';
  * La cola de citas la gestiona el personal que YA tiene cuenta en la app
  * (rol 'editor'/'admin' en la colección `users`, la misma que ya usan
  * otros módulos) — es un caso distinto al registro asistido de alguien
- * sin cuenta, que sigue usando el código de personal de personal_salud.
+ * sin cuenta, que usa una sesión de personal (abrirSesionPersonal).
  *
  * Nota de honestidad: "especialidad" es texto libre / catálogo genérico
  * en este v1 — no existe todavía un catálogo real por centro de salud
@@ -62,7 +62,6 @@ export async function solicitarCita(datos: {
   motivo?: string;
   centroSalud?: string;
   creadoPorRol: RolRegistro;
-  codigoPersonal?: string;
 }): Promise<void> {
   const curpNorm = datos.curp.toUpperCase().trim();
   await addDoc(collection(db, 'citas_salud'), {
@@ -76,7 +75,6 @@ export async function solicitarCita(datos: {
     ...(datos.horaPreferida ? { horaPreferida: datos.horaPreferida } : {}),
     ...(datos.motivo ? { motivo: datos.motivo } : {}),
     ...(datos.centroSalud ? { centroSalud: datos.centroSalud } : {}),
-    ...(datos.codigoPersonal ? { codigoPersonal: datos.codigoPersonal } : {}),
   });
 }
 

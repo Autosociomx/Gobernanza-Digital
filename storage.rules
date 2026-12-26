@@ -12,27 +12,41 @@ service firebase.storage {
   match /b/{bucket}/o {
 
     match /salud/{curp}/{fileName} {
-      function perfilExiste() {
-        return firestore.exists(/databases/(default)/documents/perfiles_salud/$(curp));
+      // Los datos viven en la base con nombre (firebase-applet-config.json →
+      // firestoreDatabaseId), no en "(default)".
+      // Límite de Storage: máximo 2 lecturas de Firestore por evaluación.
+      function perfil() {
+        return firestore.get(/databases/ai-studio-2d0cecbc-0674-45dc-aadf-d5ea5c5b31d9/documents/perfiles_salud/$(curp)).data;
       }
 
       function esPropietarioVinculado() {
-        return request.auth != null &&
-          firestore.get(/databases/(default)/documents/perfiles_salud/$(curp)).data.uidVinculado == request.auth.uid;
+        return perfil().get('uidVinculado', '') == request.auth.uid;
       }
 
-      // Nadie navega/enumera archivos ajenos; solo el paciente vinculado
-      // puede releerlos después de subidos (mismo principio que Firestore:
-      // el personal que sube un documento no conserva acceso de lectura).
-      allow read: if request.auth != null && esPropietarioVinculado();
+      function esFamiliarQueRegistro() {
+        return perfil().registradoPorRol == 'familiar' && perfil().get('registradoPorUid', '') == request.auth.uid;
+      }
 
-      // Subir un archivo requiere que exista un registro previo válido:
-      // el cliente primero crea el documento en Firestore (que sí exige
-      // código de personal activo o ser el paciente/familiar vinculado)
-      // y solo entonces puede subir el archivo binario correspondiente.
-      allow write: if request.auth != null && perfilExiste() &&
+      // Sesión abierta con un código de personal válido (ver firestore.rules).
+      function esPersonalConSesion() {
+        return firestore.get(/databases/ai-studio-2d0cecbc-0674-45dc-aadf-d5ea5c5b31d9/documents/personal_sesiones/$(request.auth.uid)).data.creadoEn > request.time - duration.value(12, 'h');
+      }
+
+      // Nadie enumera archivos. El paciente vinculado relee los suyos; quien
+      // sube uno solo puede obtener su enlace durante los 5 minutos siguientes,
+      // para registrarlo en el expediente, y después pierde el acceso.
+      allow get: if request.auth != null &&
+        (esPropietarioVinculado() ||
+         (resource.metadata.subidoPor == request.auth.uid &&
+          resource.timeCreated > request.time - duration.value(5, 'm')));
+
+      // En Storage, "create" también cubre reemplazar el contenido: exigir que
+      // no exista impide sobrescribir un estudio ya archivado.
+      allow create: if request.auth != null && resource == null &&
+        (esPropietarioVinculado() || esFamiliarQueRegistro() || esPersonalConSesion()) &&
+        request.resource.metadata.subidoPor == request.auth.uid &&
         request.resource.size < 15 * 1024 * 1024 &&
-        request.resource.contentType.matches('image/.*|application/pdf');
+        request.resource.contentType.matches('image/(jpeg|png|webp|heic|heif)|application/pdf');
     }
 
     match /{allPaths=**} {

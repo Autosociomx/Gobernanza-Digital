@@ -159,10 +159,10 @@ export function CompleteProfileView({ profile, onUpdate }: { profile: any, onUpd
             </div>
             
             <button 
-                onClick={() => onUpdate({ ...data, registrationVerified: data.biometricVerified || !!data.documentId })}
+                onClick={() => onUpdate(data)}
                 className="w-full py-4 bg-white text-slate-950 hover:bg-slate-100 rounded-2xl font-black text-xs uppercase tracking-wider shadow-xl transition-all"
             >
-                Guardar y Activar Nayarit ID
+                Guardar mi Nayarit ID
             </button>
         </div>
       </motion.div>

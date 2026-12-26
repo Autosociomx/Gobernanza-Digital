@@ -23,17 +23,17 @@ RLS: lectura pública; sin políticas de escritura para `anon` — las consultas
 
 ## `pulso_votes`
 
-Un registro por dispositivo verificado por consulta. **La clave primaria es `(poll_id, device_hash)`** — la unicidad "un dispositivo = un voto" la impone la base de datos, no la aplicación: la segunda inserción viola la PK y falla.
+Un registro por voto. La unicidad "una cuenta = un voto" la impone la clave primaria `(poll_id, user_id)` de `pulso_participaciones`, que guarda quién participó sin su opción ni la hora.
 
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `poll_id` | uuid FK | Referencia a la consulta |
-| `device_hash` | text | SHA-256 de la huella del dispositivo (`CHECK` de formato hex-64) |
+| `device_hash` | text | Identificador al azar desde `0004` (`CHECK` de formato hex-64); no enlaza con la cuenta |
 | `choice` | text | Opción elegida (validada contra `options` por la RPC) |
 | `cp` | text | Código postal — única señal geográfica que sube el cliente (`CHECK` de 5 dígitos) |
 | `ts_bucket` | timestamptz | Momento de emisión **redondeado a la hora** para dificultar correlación |
 
-Privacidad: la tabla **no tiene política de SELECT** — los votos individuales no son consultables por el público. Lo público es el ledger anonimizado y los agregados. La única vía de escritura es la RPC `pulso_cast_vote` (`SECURITY DEFINER`), que valida consulta abierta, opción válida y formato de huella.
+Privacidad: la tabla **no tiene política de SELECT** — los votos individuales no son consultables por el público. Lo público es el ledger anonimizado y los agregados. La única vía de escritura es la RPC `pulso_cast_vote` (`SECURITY DEFINER`), que exige una cuenta confirmada y valida consulta abierta y opción válida.
 
 ## `pulso_ledger`
 
@@ -62,10 +62,10 @@ Log *append-only* encadenado, escrito únicamente por el trigger `pulso_chain` *
 ## Invariantes del sistema
 
 1. **Append-only real:** triggers `pulso_*_immutable` rechazan `UPDATE`/`DELETE` sobre `votes` y `ledger` para **todos** los roles, incluido `service_role`. Verificado en despliegue: el intento administrativo falla con `registro append-only — UPDATE no permitido`.
-2. **Unicidad estructural:** un `(poll_id, device_hash)` = una fila = un voto. La segunda escritura falla en la capa de PK, antes de cualquier lógica.
+2. **Unicidad estructural:** un `(poll_id, user_id)` en `pulso_participaciones` = un voto. La segunda escritura falla en la capa de PK, antes de cualquier lógica.
 3. **Privacidad por diseño:** el cliente nunca transmite coordenadas, nombre, teléfono ni CURP; el ledger público solo contiene `choice`, `cp` y cubetas de tiempo por hora.
 4. **Todo lo público es recomputable:** cualquier total del dashboard se deriva del ledger descargable. Si no se puede recomputar, no se publica.
 
 ## Límite conocido del prototipo
 
-La huella de dispositivo actual es SHA-256 de un identificador persistido en `localStorage` — suficiente para el prototipo, trivial de evadir borrando el almacenamiento local. El diseño lo contempla: la huella es un módulo intercambiable y el roadmap añade el reto OTP por SMS (Supabase Auth) como atestación fuerte, sin cambiar ni el esquema ni el ledger.
+Una cuenta de correo no equivale a una persona: quien tenga varios correos puede votar varias veces. El siguiente paso es SMS o una credencial oficial, sin cambiar el ledger.

@@ -32,6 +32,27 @@ describe('reglas de Firestore', () => {
     expect(reglas('match /perfiles_salud/{c} { allow get: if sesion(); }')).toEqual(['lectura_sensible_abierta']);
     expect(reglas('match /puntos/{u} { allow write: if dueno(u); }')).toEqual(['saldo_autoasignable']);
   });
+  it('acepta un canje atómico y borrar el saldo propio, no fijarlo', () => {
+    expect(reglas('match /puntos/{u} { allow delete: if dueno(u); }')).toEqual([]);
+    expect(reglas('match /puntos/{u} { allow update: if dueno(u) && getAfter(/canjes/x).data.cost == 5; }')).toEqual([]);
+    expect(reglas('match /puntos/{u} { allow update: if dueno(u) && request.resource.data.total >= 0; }')).toEqual(['saldo_autoasignable']);
+  });
+  it('un valor comodín junto al uid no identifica a nadie', () => {
+    const cond = "allow create: if sesion() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid in ['ANONIMO', request.auth.uid];";
+    expect(reglas(`match /citas/{c} { ${cond} }`)).toEqual(['escritura_sin_dueno']);
+    expect(reglas(`match /auditorias_ciudadanas/{auditId} { ${cond} }`)).toEqual([]);
+  });
+  it('el buzón público solo exime crear con campos acotados', () => {
+    expect(reglas('match /auditorias_ciudadanas/{auditId} { allow create: if sesion(); }')).toEqual(['escritura_sin_dueno']);
+    expect(reglas('match /auditorias_ciudadanas/{auditId} { allow read, update: if sesion(); }')).toEqual(['escritura_sin_dueno', 'lectura_sensible_abierta']);
+  });
+  it('marcas de confianza: exige comprobarlas, no solo admitirlas', () => {
+    const con = (x) => reglas(`match /users/{u} { allow update: if dueno(u) && request.resource.data.keys().hasOnly(['role']) ${x}; }`);
+    expect(con('')).toEqual(['privilegio_autoasignable']);
+    expect(con("&& !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])")).toEqual([]);
+    expect(con("&& request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])")).toEqual(['privilegio_autoasignable']);
+    expect(con("&& request.resource.data.get('role', '') == 'citizen'")).toEqual([]);
+  });
   it('ignora reglas comentadas', () => {
     expect(reglas('// match /x/{y} { allow write: if true; }')).toEqual([]);
   });
@@ -76,6 +97,14 @@ describe('otras capas', () => {
     const a = ['m/1.sql', 'create table public.t (id int);'];
     expect(analizar(new Map([a])).some((h) => h.rule === 'tabla_sin_rls')).toBe(true);
     expect(analizar(new Map([a, ['m/2.sql', 'alter table public.t enable row level security;']])).some((h) => h.rule === 'tabla_sin_rls')).toBe(false);
+  });
+  it('SQL: cuenta la última versión de una función', () => {
+    const f = (cuerpo) => `create function public.voto() returns int language sql security definer set search_path = '' as $$ ${cuerpo} $$;`;
+    const abierta = ['m/1.sql', `${f('insert into v values (1)')} grant execute on function public.voto to anon;`];
+    const regla = (...m) => analizar(new Map(m)).filter((h) => h.rule === 'escritura_anonima_por_funcion').map((h) => h.archivo);
+    expect(regla(abierta)).toEqual(['m/1.sql']);
+    expect(regla(abierta, ['m/2.sql', `drop function public.voto(); ${f('insert into v values (auth.uid())')} grant execute on function public.voto to authenticated;`])).toEqual([]);
+    expect(regla(abierta, ['m/2.sql', `drop function public.voto(); ${f('insert into v values (2)')} grant execute on function public.voto to anon;`])).toEqual(['m/2.sql']);
   });
   it('navegador: distingue dato escapado de crudo', () => {
     expect(reglasDe('src/a.ts', 'x.innerHTML = `<b>${dato}</b>`;')).toEqual(['html_sin_escapar']);

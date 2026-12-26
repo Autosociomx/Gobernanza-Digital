@@ -34,16 +34,16 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains"
     Permissions-Policy = "camera=(self), geolocation=(self), microphone=()"
-    # CSP enforcing (Sesión 23, contrato §15). DEUDA DOCUMENTADA: el
-    # 'unsafe-inline' en script-src y style-src existe porque la app es un
-    # solo HTML con 23 onclick= y 61 style="..." en línea y 3 <script> en
-    # línea. Una CSP estricta sin él exige convertir todo eso (refactor
-    # grande, follow-up definido, no en esta ronda). Aun así, un script
-    # externo inyectado NO se ejecuta ('self'). connect-src incluye
-    # nominatim.openstreetmap.org porque el reverse-geocode de la app lo
-    # usa (verificado en public/orbe/index.html); img-src https: cubre
-    # los tiles de OpenStreetMap y Esri.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://nominatim.openstreetmap.org; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    # CSP enforcing. script-src solo admite archivos propios: un script
+    # inyectado en la página no se ejecuta. Por eso no puede haber <script>
+    # con código ni atributos onclick= en el HTML publicado (el de /orbe vive
+    # en public/orbe/*.js). 'unsafe-inline' queda solo en style-src, por los
+    # style="..." de /orbe: permite estilos, no código. connect-src incluye
+    # nominatim.openstreetmap.org (reverse-geocode de /orbe); PENDIENTE
+    # (ya pasaba antes): el mapa de /orbe baja sus tiles por connect-src y usa
+    # un worker blob:, y la app principal usa *.googleapis.com; esta política
+    # no los permite todavía.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://nominatim.openstreetmap.org; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 
 # PC-4: microphone=(self) SOLO para /orbe/* — el microphone=() global de
 # arriba rompía la voz de marIA. Este bloque, más específico, prevalece

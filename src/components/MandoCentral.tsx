@@ -24,6 +24,7 @@ export const MandoCentral: React.FC = () => {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState(false);
   const [riskAnalysis, setRiskAnalysis] = useState<RiskAnalysisResult | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -48,11 +49,13 @@ export const MandoCentral: React.FC = () => {
 
   const runAIAnalysis = async () => {
     setAnalyzing(true);
+    setAnalysisError(false);
     try {
       const result = await analyzeRisksWithAI(departments, logs);
       setRiskAnalysis(result);
     } catch (error) {
       console.error("AI Analysis failed:", error);
+      setAnalysisError(true);
     } finally {
       setAnalyzing(false);
     }
@@ -197,6 +200,11 @@ export const MandoCentral: React.FC = () => {
                 <p className="text-white/60 mb-8 text-sm leading-relaxed">
                   Inicie el análisis de grado industrial para detectar anomalías, patrones de colusión y riesgos de integridad en las 48 dependencias.
                 </p>
+                {analysisError && (
+                  <p role="alert" className="mb-6 p-4 rounded-2xl bg-red-500/10 text-red-300 text-sm font-bold">
+                    Análisis no disponible en este momento. No se generó ningún resultado; inténtalo más tarde.
+                  </p>
+                )}
                 <button 
                   onClick={runAIAnalysis}
                   className="w-full py-4 bg-nayarit-orange hover:bg-orange-600 text-white rounded-2xl font-black text-sm transition-all shadow-xl shadow-orange-500/20 flex items-center justify-center gap-2"

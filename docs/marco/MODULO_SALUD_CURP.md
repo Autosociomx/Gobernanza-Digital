@@ -17,12 +17,13 @@ persona nunca tenga smartphone. Lo puede crear:
 
 - **El propio paciente** (`paciente`), si tiene la app — su perfil queda
   vinculado a su cuenta (`uidVinculado`).
-- **Un familiar** (`familiar`) — fricción mínima, sin código, para el caso
-  típico de un adulto mayor que no puede usar la app por sí mismo.
+- **Un familiar** (`familiar`) — sin código, para el caso típico de un adulto
+  mayor que no puede usar la app por sí mismo. Solo puede abrir y alimentar
+  el expediente que él mismo registró (`registradoPorUid`).
 - **Personal de salud** (`practicante`, `trabajadora_social`, `promotor`) —
   requiere un **código de personal vigente**, para poder registrar y
-  archivar documentos a nombre de alguien más sin abrir la puerta a que
-  cualquiera cree perfiles falsos.
+  archivar documentos a nombre de alguien más. El código se presenta una vez
+  (`personal_sesiones/{uid}`), vale 12 horas y nunca se copia al expediente.
 
 Cada consulta de triage queda enlazada al perfil (`consultas`), y los
 documentos (`documentos`) reemplazan el envío por WhatsApp con un archivo
@@ -30,23 +31,16 @@ real en Firebase Storage.
 
 ## Modelo de seguridad (verificado, no solo diseñado)
 
-Las reglas de `firestore.rules` se probaron con el kit oficial
-`@firebase/rules-unit-testing` contra el emulador real de Firestore — 8/8
-casos pasan:
+`npm run test:reglas` ejecuta `tests-reglas/` contra los emuladores oficiales
+de Firestore y Storage, y corre en cada PR. Comprueba, entre otros:
 
-1. Un usuario anónimo no puede crear un perfil.
-2. Un paciente autenticado sí puede crear su propio perfil.
-3. Personal sin código válido no puede crear un perfil de otra persona.
-4. Personal con código **inactivo** no puede crear un perfil.
-5. Personal con código **válido y activo** sí puede.
-6. Un familiar puede crear un perfil sin código (fricción mínima, por diseño).
-7. El personal que sube un documento **no conserva acceso de lectura**
-   después — principio de necesidad de saber.
-8. El paciente vinculado a su perfil sí puede leer su propio expediente.
-
-`storage.rules` exige que exista primero el documento correspondiente en
-Firestore (que ya pasó el control de código) antes de aceptar el archivo
-binario — nadie sube un archivo directamente sin ese paso.
+- Un tercero con sesión no puede leer, modificar, adueñarse ni agregar nada a
+  un expediente, aunque conozca la CURP y se declare paciente o familiar.
+- Paciente vinculado y familiar que registró sí usan el suyo.
+- El personal necesita un código activo; desactivarlo corta el acceso de
+  inmediato. Puede aportar, pero no releer.
+- `uidVinculado`, `registradoPorUid` y `curp` no cambian después del alta.
+- Nadie sobrescribe un archivo ya guardado, y solo entra PDF o imagen.
 
 ## Pasos manuales pendientes (fuera del alcance del código)
 
@@ -72,17 +66,16 @@ propietario del proyecto** — no se pueden automatizar desde el repositorio:
    Firebase CLI o consola) — el código del repositorio es la fuente de
    verdad, pero el despliegue a producción es un paso manual separado.
 
-## Limitación conocida (declarada, no oculta)
+## Limitaciones conocidas (declaradas, no ocultas)
 
-La lectura de un perfil (`get` en `perfiles_salud/{curp}`) solo exige sesión
-iniciada y conocer el CURP exacto — no hay forma de validar un código de
-personal efímero en una lectura con las reglas de Firestore sin agregar
-autenticación por claims personalizados (fuera de alcance de este v1). Esto
-refleja el mismo riesgo que ya existe hoy con el CURP en México (se usa como
-identificador semi-público en muchos trámites) — no lo resuelve, pero
-tampoco lo empeora. Los **documentos** (la parte más sensible) sí están
-protegidos de forma más estricta: solo el paciente vinculado o un admin
-pueden releerlos.
+- **La app no comprueba que una CURP sea tuya.** Alguien podría dar de alta
+  primero la CURP de otra persona y ver lo que después se agregue ahí. El
+  personal debe confirmar identidad en persona; un admin puede corregir el
+  dueño. Resolverlo de fondo requiere validar contra RENAPO o Llave MX.
+- Los expedientes de familiares creados antes de `registradoPorUid` no tienen
+  ese dato: un admin debe asignarlo para que el familiar vuelva a abrirlos.
+- Storage no revalida si el código de personal sigue activo (límite de dos
+  consultas por regla): ahí el corte tarda hasta 12 horas.
 
 ## Portal de Citas (v1.1)
 
@@ -106,7 +99,7 @@ en la colección `users` (el mismo que usan `departments` e
 **Verificado con el mismo rigor** (`@firebase/rules-unit-testing` contra el
 emulador real, 7 casos nuevos, 15/15 en total con los del perfil):
 paciente vinculado crea su cita, un ciudadano ajeno no puede suplantarlo,
-familiar sin fricción, personal editor lista y gestiona toda la cola,
+familiar que registró el perfil, personal editor lista y gestiona toda la cola,
 un ciudadano ajeno no puede ni leer ni modificar la cola.
 
 **Nota de honestidad**: `ESPECIALIDADES_COMUNES` en el servicio es una

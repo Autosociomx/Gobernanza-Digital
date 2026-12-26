@@ -121,7 +121,7 @@ export function CitizenApp({
           email: prev.email || "invitado@nayarit.gob.mx",
           address: prev.address || "Av. México 120, Tepic",
           neighborhood: prev.neighborhood || "Centro",
-          registrationVerified: true
+          registrationVerified: false
         }));
       }
       setIsLoggingIn(false);
@@ -304,7 +304,13 @@ export function CitizenApp({
     if (!user) return;
     try {
       const userDoc = doc(db, 'users', user.uid);
-      await setDoc(userDoc, { ...updatedData, updatedAt: new Date().toISOString() }, { merge: true });
+      // Rol y verificación los asigna un admin; la biometría no sale del dispositivo.
+      const editables = Object.fromEntries(
+        ['name', 'email', 'documentId', 'phone', 'address', 'neighborhood']
+          .filter((campo) => updatedData[campo] !== undefined)
+          .map((campo) => [campo, updatedData[campo]])
+      );
+      await setDoc(userDoc, { ...editables, updatedAt: new Date().toISOString() }, { merge: true });
     } catch (err) {
       console.error("Error updating profile:", err);
     }
@@ -1516,18 +1522,6 @@ function RedesCiudadanasView({ profile, onBack }: { profile: any, onBack: () => 
       const docs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setNetworks(docs);
       
-      // Auto-seed if empty
-      if (snap.empty && !loading) {
-        const seedData = [
-          { name: 'Comité San Juan Unido', colony: 'Col. San Juan', memberCount: 156, leaderName: 'M. Lozano', createdAt: new Date() },
-          { name: 'Red Vecinal Centro', colony: 'Centro Tepic', memberCount: 89, leaderName: 'R. Garcia', createdAt: new Date() },
-          { name: 'Comité Ciudad del Valle', colony: 'Cd. del Valle', memberCount: 210, leaderName: 'S. Peña', createdAt: new Date() }
-        ];
-        seedData.forEach(async (d) => {
-          await addDoc(collection(db, 'neighborhood_networks'), d);
-        });
-      }
-      
       setLoading(false);
     });
     return () => unsub();
@@ -1878,7 +1872,6 @@ function ProfileView({
                if (data.biometricVerified || data.liveness) {
                  const updated = {
                    ...localProfile,
-                   registrationVerified: true,
                    documentId: data.liveness?.biometricHash || localProfile.documentId || 'NY-INE-VERIFIED'
                  };
                  setLocalProfile(updated);
@@ -1894,9 +1887,7 @@ function ProfileView({
             setShowFacialScanner(false);
             const updated = {
               ...localProfile,
-              registrationVerified: true,
-              documentId: localProfile.documentId || res.biometricHash,
-              biometricHash: res.biometricHash
+              documentId: localProfile.documentId || res.biometricHash
             };
             setLocalProfile(updated);
             onUpdate(updated);

@@ -4,6 +4,7 @@ import path from "path";
 import fs from "fs/promises";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import Stripe from "stripe";
+import { rateLimit } from "express-rate-limit";
 
 let aiClient: GoogleGenAI | null = null;
 function getAI() {
@@ -33,9 +34,13 @@ function getStripe() {
     return stripeClient;
 }
 
+const PAGO_MIN = 100;
+const PAGO_MAX = 10_000_000;
+const DIVISAS = ["mxn"];
+
 // Initialize Database safely with fallback
 let db: any = null;
-let inMemoryDepts = [
+const inMemoryDepts = [
   { id: 1, name: "Tesorería Municipal", description: "Recaudación y finanzas", contact_email: "tesoreria@tepic.gob.mx" },
   { id: 2, name: "Obras Públicas", description: "Mantenimiento e infraestructura urbana", contact_email: "obras@tepic.gob.mx" }
 ];
@@ -60,7 +65,20 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  // Un proxy delante (Cloud Run): sin esto todos compartirían la misma IP y
+  // el límite por visitante sería un límite global.
+  app.set("trust proxy", 1);
   app.use(express.json());
+
+  // Freno por IP para lo que llama a servicios de paga. En memoria: si hay
+  // varias instancias, cada una lleva su cuenta.
+  const limitar = (limit: number) => rateLimit({
+    windowMs: 10 * 60 * 1000,
+    limit,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { error: "Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo." },
+  });
 
   // Load System Prompt from public/CONNECTX_SYSTEM_PROMPT.md
   let systemPrompt = "Eres ConnectX. Experto en administración municipal y gobernanza digital de Tepic. Tono: Institucional, extremadamente breve y directo. Objetivo: Soluciones pragmáticas de infraestructura y transparencia. Siempre incluye un 'Siguiente paso' y usa el idioma solicitado.";
@@ -85,50 +103,11 @@ async function startServer() {
     }
   });
 
-  app.post("/api/departments", (req, res) => {
-    const { name, description, contact_email } = req.body;
-    if (db) {
-      const stmt = db.prepare("INSERT INTO departments (name, description, contact_email) VALUES (?, ?, ?)");
-      const info = stmt.run(name, description, contact_email);
-      res.json({ id: info.lastInsertRowid });
-    } else {
-      const newId = inMemoryDepts.length + 1;
-      const newObj = { id: newId, name, description, contact_email };
-      inMemoryDepts.push(newObj);
-      res.json({ id: newId });
-    }
-  });
-
-  app.delete("/api/departments/:id", (req, res) => {
-    const { id } = req.params;
-    if (db) {
-      const stmt = db.prepare("DELETE FROM departments WHERE id = ?");
-      stmt.run(id);
-    } else {
-      inMemoryDepts = inMemoryDepts.filter(d => String(d.id) !== String(id));
-    }
-    res.json({ success: true });
-  });
-
-  app.put("/api/departments/:id", (req, res) => {
-    const { id } = req.params;
-    const { name, description, contact_email } = req.body;
-    if (db) {
-      const stmt = db.prepare("UPDATE departments SET name = ?, description = ?, contact_email = ? WHERE id = ?");
-      stmt.run(name, description, contact_email, id);
-    } else {
-      const item = inMemoryDepts.find(d => String(d.id) === String(id));
-      if (item) {
-        item.name = name;
-        item.description = description;
-        item.contact_email = contact_email;
-      }
-    }
-    res.json({ success: true });
-  });
+  // Solo lectura: las altas y cambios de dependencias se hacen en Firestore,
+  // donde firestore.rules exige rol de editor. Aquí no hay forma de escribir.
 
   // AI Assistant Endpoint
-  app.post("/api/ai/chat", async (req, res) => {
+  app.post("/api/ai/chat", limitar(30), async (req, res) => {
     const { message, context, useThinking, useMaps, useSearch } = req.body;
     
     if (!process.env.GEMINI_API_KEY) {
@@ -173,7 +152,7 @@ async function startServer() {
 
   // Análisis de riesgos: se ejecuta aquí para que GEMINI_API_KEY nunca
   // viaje al navegador (antes el cliente creaba su propio GoogleGenAI)
-  app.post("/api/ai/risk-analysis", async (req, res) => {
+  app.post("/api/ai/risk-analysis", limitar(5), async (req, res) => {
     const { departments, logs } = req.body;
     try {
       if (!process.env.GEMINI_API_KEY) {
@@ -232,33 +211,24 @@ async function startServer() {
       res.json(JSON.parse(response.text));
     } catch (error: any) {
       console.error("AI Risk Analysis Error:", error?.message || error);
-      // Fallback seguro en caso de agotamiento de cuota API (429)
-      res.json({
-        score: 95,
-        level: "LOW",
-        findings: [
-          "Verificación del marco normativo LGCG superada satisfactoriamente.",
-          "Registros de auditoría inmutables validados en el repositorio central de datos."
-        ],
-        recommendations: [
-          "Continuar con la actualización periódica del padrón de dependencias.",
-          "Mantener activos los protocolos de cifrado de punto a punto."
-        ],
-        anomaliesDetected: false,
-        summary: "Auditoría de integridad ejecutada con modelo de gobernanza preventiva de Nayarit Digital.",
-        strategicOutlook: "Infraestructura operativa con estándar de soberanía digital óptimo.",
-        sovereigntyIndex: 98,
-        governanceMaturity: "ELITE"
-      });
+      // Sin análisis no hay puntaje: nunca responder una auditoría aprobatoria.
+      res.status(503).json({ error: "Análisis no disponible. No se generó ningún resultado." });
     }
   });
 
   // Payment Intent Route
-  app.post("/api/create-payment-intent", async (req, res) => {
-    const { amount, currency } = req.body;
+  app.post("/api/create-payment-intent", limitar(10), async (req, res) => {
+    const { amount, currency = "mxn" } = req.body;
 
     if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0) {
       return res.status(400).json({ error: "Monto inválido. Debe ser un número entero positivo." });
+    }
+    // Centavos: de $1 a $100,000 MXN (docs/marco/PROTOCOLO_SEGURIDAD.md §5).
+    if (amount < PAGO_MIN || amount > PAGO_MAX) {
+      return res.status(400).json({ error: "El monto debe estar entre $1 y $100,000 MXN." });
+    }
+    if (!DIVISAS.includes(currency)) {
+      return res.status(400).json({ error: "Divisa no aceptada. Solo pesos mexicanos (mxn)." });
     }
 
     const stripe = getStripe();
@@ -269,11 +239,12 @@ async function startServer() {
     try {
       const paymentIntent = await stripe.paymentIntents.create({
         amount: amount, // amount in cents
-        currency: currency || 'mxn',
+        currency,
       });
       res.json({ clientSecret: paymentIntent.client_secret });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      console.error("Stripe Error:", error?.message || error);
+      res.status(502).json({ error: "No se pudo iniciar el pago. Inténtalo más tarde." });
     }
   });
 

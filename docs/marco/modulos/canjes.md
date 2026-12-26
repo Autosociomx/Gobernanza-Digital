@@ -14,7 +14,8 @@ _Sin conexiones registradas todavía._
 
 
 ## Cómo editarlo
-- CRUD real sobre Firestore — seguir el mismo patrón para cambios de reglas de canje.
+- Los precios están en dos lugares que deben coincidir: `CanjesView.tsx` y `costoBeneficio()` en `firestore.rules`.
+- El canje y el descuento viajan en el mismo lote; las reglas rechazan uno sin el otro. Solo un admin otorga puntos.
 
 ## Pendientes
 _Ninguno registrado._

@@ -670,11 +670,12 @@ function SaludView() {
         setErrorBusqueda('No existe un perfil de salud con ese CURP todavía.');
         return;
       }
-      setPerfilEncontrado(perfil);
       if (perfil.consentimientoActivo ?? true) {
-        await registrarAcceso(curp, nombrePersonal, true).catch(() => {});
+        // Sin constancia en la bitácora no se muestra el expediente.
+        await registrarAcceso(curp, nombrePersonal, true);
         setAccesoRegistrado(true);
       }
+      setPerfilEncontrado(perfil);
     } catch {
       setErrorBusqueda('No se pudo consultar. Verifica que tu cuenta tenga rol de editor/admin.');
     } finally {

@@ -63,11 +63,10 @@ El diseño real, verificable en `firestore.rules` y en
   documento no conserva lectura después; quien registra un acceso tampoco
   puede releer esa entrada — solo el paciente vinculado o un admin.
 
-**Limitación conocida y declarada** (no oculta, ya documentada en
-`MODULO_SALUD_CURP.md`): la lectura básica de `perfiles_salud/{curp}` (`get`)
-solo exige sesión iniciada + conocer el CURP exacto — no hay forma de
-condicionar esa lectura a un código de personal efímero sin claims
-personalizados, fuera de alcance de esta v1.
+**Quién abre un perfil** (`get`): el paciente vinculado, el familiar que lo
+registró, o personal con rol editor/admin. Conocer la CURP ya no basta.
+`personal_sesiones/{uid}` es la credencial de 12 horas del personal con código.
+Límites restantes en `MODULO_SALUD_CURP.md`.
 
 ## Eventos y auditoría
 

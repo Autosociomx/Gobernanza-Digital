@@ -8,7 +8,7 @@
 // evidence, suggestedAction} más {capa, archivo, linea, huella}.
 import { createHash } from 'node:crypto';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 const lineaDe = (texto, i) => texto.slice(0, i).split('\n').length;
 const esPrueba = (ruta) => /(^|\/)(tests?-?[^/]*|__tests__)\/|\.test\.\w+$/.test(ruta);
@@ -206,6 +206,8 @@ function hojaLigada(h, op) {
   if (/^false$/.test(h)) return true;
   if (/personal_salud\//.test(h)) return true; // credencial validada en el servidor
   if (!/request\.auth\.(uid|token)/.test(h)) return false;
+  // `x in ['ANONIMO', request.auth.uid]` admite un valor que no identifica a nadie.
+  if (/\bin\s*\[[^\]]*['"][^\]]*\]/.test(h)) return false;
   // En update, comparar solo contra los datos que MANDA el cliente no prueba
   // propiedad: el atacante escribe su propio uid.
   const cliente = /^request\.resource\.data[\w.]*\s*==\s*request\.auth\.uid$|^request\.auth\.uid\s*==\s*request\.resource\.data[\w.]*$/;
@@ -216,6 +218,10 @@ function ligado(n, op) {
   if (n.y) return n.y.some((x) => ligado(x, op));
   return hojaLigada(n.hoja, op);
 }
+
+// Buzones donde escribir sin identificarse es el propósito. Solo se admite
+// `create`, y solo si la regla acota los campos; leer nunca queda exento.
+const BUZONES_PUBLICOS = new Set(['/auditorias_ciudadanas/{auditId}']);
 
 const SENSIBLE = /salud|user|usuario|expediente|tramite|perfil|cita|consulta|documento|acceso|pago|puntos|canje|personal|audit/i;
 const VALOR = /punto|saldo|credito|canje|recompensa/i;
@@ -243,7 +249,8 @@ export function revisarReglas(ruta, original) {
       .flatMap((x) => (x === 'write' ? ['create', 'update', 'delete'] : x === 'read' ? ['get', 'list'] : [x]));
     // En Storage, escribir siempre puede sobrescribir un archivo existente.
     const escrituras = ops.filter((x) => ['create', 'update', 'delete'].includes(x));
-    const sueltas = escrituras.filter((x) => !ligado(a, x));
+    const buzon = BUZONES_PUBLICOS.has(col) && /hasOnly\(\[/.test(expr) && /request\.auth != null/.test(expr);
+    const sueltas = escrituras.filter((x) => !ligado(a, x) && !(x === 'create' && buzon));
     if (sueltas.length) {
       const alta = sueltas.some((x) => x !== 'create') || SENSIBLE.test(col);
       const acotada = /affectedKeys\(\)\s*\.hasOnly/.test(expr) && !sueltas.includes('create') &&
@@ -261,8 +268,10 @@ export function revisarReglas(ruta, original) {
         'Conocer o adivinar el identificador basta para leer el documento.',
         'Limitar al titular o a personal con rol; exponer aparte solo lo mínimo.'));
     }
-    if (escrituras.length && VALOR.test(col) && ligado(a, 'update') &&
-        /request\.auth\.uid == \w+/.test(expr)) {
+    // Borrar el saldo propio no regala nada; y getAfter() ata el cambio a otro
+    // documento del mismo lote (canje y descuento juntos o ninguno).
+    if (escrituras.some((x) => x !== 'delete') && VALOR.test(col) && ligado(a, 'update') &&
+        /request\.auth\.uid == \w+/.test(expr) && !/getAfter\(/.test(expr)) {
       out.push(hallazgo('reglas', 'saldo_autoasignable', 'ERROR', ruta, linea, col,
         'el propio beneficiario escribe su saldo', 'saldos modificados solo por el servidor',
         'El titular puede fijarse cualquier cantidad desde el navegador.',
@@ -271,7 +280,8 @@ export function revisarReglas(ruta, original) {
     if (escrituras.length) {
       const campos = [...expr.matchAll(/hasOnly\((\[[^\]]*\])/g)].flatMap((x) => [...x[1].matchAll(/'(\w+)'/g)].map((y) => y[1]));
       const libres = [...new Set(campos)].filter((c) => /verified|verificad|isadmin|^role$|^rol$/i.test(c) &&
-        !new RegExp(`\\.${c}\\b`).test(expr));
+        // Comprobado por valor, exigido ausente, o vetado entre los campos que cambian.
+        !new RegExp(`\\.${c}\\b|\\.get\\('${c}'|!\\s*\\('${c}' in |!request\\.resource\\.data\\.diff\\(resource\\.data\\)\\.affectedKeys\\(\\) ?\\.hasAny\\(\\[[^\\]]*'${c}'`).test(expr));
       if (libres.length) {
         out.push(hallazgo('reglas', 'privilegio_autoasignable', 'ERROR', ruta, linea, `${col} [${ops.join(',')}] ${libres.join(',')}`,
           `el usuario puede escribir: ${libres.join(', ')}`, 'marcas de confianza escritas solo por un rol autorizado',
@@ -402,7 +412,10 @@ function revisarSql(archivos) {
   const out = [];
   const sql = archivos.map(([ruta, x]) => [ruta, x.replace(/--[^\n]*/g, (c) => ' '.repeat(c.length))]);
   const todo = sql.map((x) => x[1]).join('\n');
+  let base = 0; // posición de este archivo dentro de `todo`
   for (const [ruta, t] of sql) {
+    const inicio = base;
+    base += t.length + 1;
     const agrega = (rule, sev, i, ent, found, expected, ev, acc) =>
       out.push(hallazgo('base_de_datos', rule, sev, ruta, lineaDe(t, i), ent, found, expected, ev, acc));
     for (const m of t.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?"?(\w+)"?\s*\(/gi)) {
@@ -416,12 +429,16 @@ function revisarSql(archivos) {
       }
     }
     for (const m of t.matchAll(/create\s+(?:or\s+replace\s+)?function\s+(?:public\.)?(\w+)([\s\S]*?)\bas\s+(\$\w*\$)([\s\S]*?)\3/gi)) {
+      // Una migración aplicada no se edita: si otra posterior quita o
+      // reemplaza la función, la que cuenta es la última.
+      const despues = todo.slice(inicio + m.index + m[0].length);
+      if (new RegExp(`(?:drop\\s+function\\s+(?:if\\s+exists\\s+)?|create\\s+(?:or\\s+replace\\s+)?function\\s+)(?:public\\.)?${m[1]}\\b`, 'i').test(despues)) continue;
       const definer = /security\s+definer/i.test(m[2]);
       if (definer && !/set\s+search_path/i.test(m[2]) && !new RegExp(`alter\\s+function[^;]*${m[1]}[^;]*search_path`, 'i').test(todo)) {
         agrega('definer_sin_search_path', 'ERROR', m.index, m[1], 'security definer sin search_path fijo', 'search_path fijo', 'Permite suplantar objetos con permisos elevados.', 'Agregar set search_path.');
       }
       if (definer && /\binsert\s+into|\bupdate\s|\bdelete\s+from/i.test(m[4]) && !/auth\.uid\(\)/i.test(m[4]) &&
-          new RegExp(`grant\\s+execute\\s+on\\s+function\\s+(?:public\\.)?${m[1]}\\b[^;]*\\banon\\b`, 'i').test(todo)) {
+          new RegExp(`grant\\s+execute\\s+on\\s+function\\s+(?:public\\.)?${m[1]}\\b[^;]*\\banon\\b`, 'i').test(despues)) {
         agrega('escritura_anonima_por_funcion', 'WARNING', m.index, m[1], 'función pública que escribe sin identidad verificada',
           'identidad comprobada por el servidor', 'Todo identificador lo manda el cliente: puede fabricar los que quiera.',
           'Exigir auth.uid() o un comprobante emitido por el servidor.');

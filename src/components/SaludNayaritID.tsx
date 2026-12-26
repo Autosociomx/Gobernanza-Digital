@@ -36,7 +36,9 @@ import {
   listarDocumentos,
   actualizarConsentimiento,
   listarAccesos,
+  abrirSesionPersonal,
   CodigoPersonalInvalidoError,
+  ExpedienteNoAccesibleError,
   type PerfilSalud,
   type DocumentoSalud,
   type AccesoSalud,
@@ -84,6 +86,7 @@ export function SaludNayaritID({ onClose, uid, curpSugerido, nombreSugerido }: S
   const [codigoPersonal, setCodigoPersonal] = useState('');
   const [perfil, setPerfil] = useState<PerfilSalud | null>(null);
   const [errorIdentificacion, setErrorIdentificacion] = useState('');
+  const [sinExpediente, setSinExpediente] = useState(false);
   const [cargandoPerfil, setCargandoPerfil] = useState(false);
 
   // Expediente (documentos archivados en vez de mandarse por WhatsApp)
@@ -137,18 +140,24 @@ export function SaludNayaritID({ onClose, uid, curpSugerido, nombreSugerido }: S
     }
 
     setCargandoPerfil(true);
+    setSinExpediente(false);
     try {
+      if (rol === 'promotor') await abrirSesionPersonal(codigoPersonal.trim());
       const nuevoPerfil = await crearPerfilSiNoExiste(curp, {
         nombre: nombre.trim(),
         registradoPorRol: registradoPorRolActual(),
         ...(rol === 'paciente' && uid ? { uidVinculado: uid } : {}),
-        ...(rol === 'promotor' ? { codigoPersonal: codigoPersonal.trim() } : {}),
       });
       setPerfil(nuevoPerfil);
       setScreen('input');
     } catch (err) {
       if (err instanceof CodigoPersonalInvalidoError) {
         setErrorIdentificacion('Ese código de personal no es válido o no está activo. Verifícalo con tu coordinador del Centro de Salud.');
+      } else if (err instanceof ExpedienteNoAccesibleError) {
+        // La orientación médica nunca se bloquea por el expediente.
+        setPerfil(null);
+        setSinExpediente(true);
+        setScreen('input');
       } else {
         setErrorIdentificacion('No se pudo verificar el perfil. Intenta de nuevo en unos segundos.');
       }
@@ -213,7 +222,6 @@ export function SaludNayaritID({ onClose, uid, curpSugerido, nombreSugerido }: S
         fechaSolicitada: fechaCita,
         motivo: motivoCita.trim() || undefined,
         creadoPorRol: registradoPorRolActual(),
-        codigoPersonal: rol === 'promotor' ? codigoPersonal.trim() : undefined,
       });
       setMostrarFormCita(false);
       setFechaCita('');
@@ -235,14 +243,13 @@ export function SaludNayaritID({ onClose, uid, curpSugerido, nombreSugerido }: S
         perfil.curp,
         archivo,
         'otro',
-        registradoPorRolActual(),
-        rol === 'promotor' ? codigoPersonal.trim() : undefined
+        registradoPorRolActual()
       );
       const docs = await listarDocumentos(perfil.curp).catch(() => []);
       setDocumentos(docs);
     } catch (err) {
-      alert(err instanceof CodigoPersonalInvalidoError
-        ? 'Tu código de personal no autoriza subir documentos a este perfil.'
+      alert(err instanceof ExpedienteNoAccesibleError
+        ? 'Tu sesión no autoriza subir documentos a este expediente. Si eres personal de salud, vuelve a ingresar tu código.'
         : 'No se pudo subir el archivo. Intenta de nuevo.');
     } finally {
       setSubiendoArchivo(false);
@@ -287,8 +294,7 @@ export function SaludNayaritID({ onClose, uid, curpSugerido, nombreSugerido }: S
           perfil.curp,
           `${userMsg}\n→ ${cleanedContent}`,
           triage,
-          registradoPorRolActual(),
-          rol === 'promotor' ? codigoPersonal.trim() : undefined
+          registradoPorRolActual()
         ).catch(() => { /* el historial es un plus; no bloquea la conversación si falla */ });
       }
     } catch (err: any) {
@@ -586,6 +592,13 @@ export function SaludNayaritID({ onClose, uid, curpSugerido, nombreSugerido }: S
               <h2 className="font-serif font-black text-3xl text-[#1a6b3c] mb-2 leading-tight">¿Cómo prefieres contarnos?</h2>
               <p className="text-slate-500 font-medium">Elige la vía más cómoda para describir los síntomas.</p>
             </div>
+
+            {sinExpediente && (
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-amber-800 text-sm font-medium flex gap-3 items-start">
+                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+                Puedes recibir orientación, pero esta conversación no se guardará: el expediente de ese CURP no se puede abrir desde tu sesión. Inicia sesión con la cuenta que lo creó o acude a tu Centro de Salud.
+              </div>
+            )}
 
             <div className="grid gap-4">
               <button

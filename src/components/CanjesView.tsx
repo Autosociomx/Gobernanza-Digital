@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { db, handleFirestoreError } from '../firebase';
-import { doc, onSnapshot, collection, addDoc, updateDoc, increment } from 'firebase/firestore';
+import { db } from '../firebase';
+import { doc, onSnapshot, collection, increment, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { User } from 'firebase/auth';
 import { motion } from 'motion/react';
 import { Gift, ChevronLeft, Ticket, CheckCircle2, ShieldCheck, Coins } from 'lucide-react';
@@ -22,6 +22,7 @@ export function CanjesView({ user, onBack }: { user: User, onBack: () => void })
     return () => unsub();
   }, [user]);
 
+  // Los precios los impone costoBeneficio() en firestore.rules: cambiarlos en ambos lados.
   const beneficios = [
     { id: 'b1', label: 'Descuento 10% predial', cost: 500, icon: '🅿️' },
     { id: 'b2', label: 'Descuento 15% tenencia', cost: 750, icon: '🚗' },
@@ -36,24 +37,22 @@ export function CanjesView({ user, onBack }: { user: User, onBack: () => void })
     }
     setLoading(true);
     try {
-      // Create code
-      const code = `CANJE-${Date.now().toString(36).toUpperCase()}-TEP`;
-      
-      // Add canje
-      await addDoc(collection(db, `canjes/${user.uid}/lista`), {
+      // Canje y descuento en un solo lote: las reglas rechazan uno sin el otro.
+      const canje = doc(collection(db, `canjes/${user.uid}/lista`));
+      const code = `CANJE-${canje.id}`;
+      const lote = writeBatch(db);
+      lote.set(canje, {
         beneficioId: b.id,
         label: b.label,
         cost: b.cost,
         code,
-        createdAt: new Date().toISOString()
+        createdAt: serverTimestamp()
       });
-
-      // Deduct points
-      await updateDoc(doc(db, 'puntos', user.uid), {
-        total: increment(-b.cost)
-      }).catch(async () => {
-         // if doc doesn't exist yet, although it should because they have points
+      lote.update(doc(db, 'puntos', user.uid), {
+        total: increment(-b.cost),
+        ultimoCanje: canje.id
       });
+      await lote.commit();
 
       setSuccessMsg(`¡Canjeado con éxito! Código: ${code}`);
       setTimeout(() => setSuccessMsg(''), 5000);

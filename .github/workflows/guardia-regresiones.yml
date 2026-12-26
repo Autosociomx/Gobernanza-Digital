@@ -93,9 +93,23 @@ jobs:
             exit 1
           fi
 
+  reglas:
+    name: Reglas de Firebase
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run test:reglas
+
   build:
     name: Build
-    needs: [quality, tests, security]
+    needs: [quality, tests, security, reglas]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -135,7 +149,7 @@ jobs:
   summary:
     name: Resultado
     if: always()
-    needs: [preflight, quality, tests, security, build]
+    needs: [preflight, quality, tests, security, reglas, build]
     runs-on: ubuntu-latest
     steps:
       - name: Publicar resumen
@@ -149,6 +163,7 @@ jobs:
             echo "| Tipos | ${{ needs.quality.result }} |"
             echo "| Tests | ${{ needs.tests.result }} |"
             echo "| Seguridad | ${{ needs.security.result }} |"
+            echo "| Reglas de Firebase | ${{ needs.reglas.result }} |"
             echo "| Build | ${{ needs.build.result }} |"
             echo
             echo "SHA evaluado: \`${{ github.sha }}\`"
@@ -157,4 +172,5 @@ jobs:
           test "${{ needs.quality.result }}" = success
           test "${{ needs.tests.result }}" = success
           test "${{ needs.security.result }}" = success
+          test "${{ needs.reglas.result }}" = success
           test "${{ needs.build.result }}" = success

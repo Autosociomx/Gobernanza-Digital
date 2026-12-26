@@ -10,17 +10,14 @@ está anotado explícitamente en la última sección.
 ## APIs reales — todo vive en `server.ts` (Express)
 
 No hay API pública versionada ni SDK (ver "Qué no existe todavía"). Estos son
-los 5 endpoints reales, todos servidos desde el mismo proceso Express:
+los 4 endpoints reales, todos servidos desde el mismo proceso Express:
 
 | Método y ruta | Qué hace | Notas |
 |---|---|---|
-| `GET /api/departments` | Lista dependencias | Backed por SQLite (`better-sqlite3`), tabla `departments` — **no** es Firestore; es un almacén local separado usado solo por este endpoint |
-| `POST /api/departments` | Crea una dependencia | Sentencias preparadas (`?` placeholders) — sin inyección SQL |
-| `PUT /api/departments/:id` | Actualiza una dependencia | ídem |
-| `DELETE /api/departments/:id` | Borra una dependencia | ídem |
-| `POST /api/ai/chat` | Conversación con el SOATM AI Engine (Aura) | Body: `{ message, context?, useThinking?, useMaps?, useSearch? }`. Requiere `GEMINI_API_KEY` en el servidor; responde 500 con mensaje claro si falta |
-| `POST /api/ai/risk-analysis` | Análisis estructurado de riesgo/gobernanza | Body: `{ departments?, logs? }`; responde JSON validado contra un `responseSchema` fijo (score, level, findings, recommendations, sovereigntyIndex, governanceMaturity) |
-| `POST /api/create-payment-intent` | Crea un Payment Intent de Stripe | Body: `{ amount, currency? }` (`amount` en centavos); responde 500 si `STRIPE_SECRET_KEY` no está configurada |
+| `GET /api/departments` | Lista dependencias | Backed por SQLite (`better-sqlite3`), tabla `departments` — **no** es Firestore; es un almacén local separado usado solo por este endpoint. Solo lectura: las altas y cambios van por Firestore, con rol de editor |
+| `POST /api/ai/chat` | Conversación con el SOATM AI Engine (Aura) | Body: `{ message, context?, useThinking?, useMaps?, useSearch? }`. Requiere `GEMINI_API_KEY` en el servidor; si falta, responde un mensaje local fijo. Límite: 30 cada 10 min por IP |
+| `POST /api/ai/risk-analysis` | Análisis estructurado de riesgo/gobernanza | Body: `{ departments?, logs? }`; responde JSON validado contra un `responseSchema` fijo (score, level, findings, recommendations, sovereigntyIndex, governanceMaturity). Si falla responde 503, nunca un puntaje. Límite: 5 cada 10 min por IP |
+| `POST /api/create-payment-intent` | Crea un Payment Intent de Stripe | Body: `{ amount, currency? }` (`amount` en centavos, de 100 a 10,000,000; solo `mxn`). Límite: 10 cada 10 min por IP. Responde 500 si `STRIPE_SECRET_KEY` no está configurada |
 
 **Regla de seguridad que todo endpoint nuevo debe respetar** (de
 `docs/marco/PROTOCOLO_SEGURIDAD.md`): ninguna llave (`GEMINI_API_KEY`,
