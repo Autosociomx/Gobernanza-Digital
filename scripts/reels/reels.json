@@ -1,0 +1,300 @@
+[
+ {
+  "id": "01-pension",
+  "pregunta": "¿Cuánto es la Pensión de Adultos Mayores?",
+  "pasos": [
+   {
+    "pantalla": [
+     "$6,400",
+     "bimestrales"
+    ],
+    "voz": "Son $6,400 bimestrales."
+   },
+   {
+    "pantalla": [
+     "Bimestral:",
+     "cada dos meses"
+    ],
+    "voz": "Bimestral quiere decir que esa cantidad corresponde a cada dos meses."
+   },
+   {
+    "pantalla": [
+     "Fechas de depósito:",
+     "confírmalas solo en canales oficiales"
+    ],
+    "voz": "Las fechas de depósito confírmalas solo en canales oficiales."
+   }
+  ],
+  "fuente": "Sello EV-0005",
+  "gancho": {
+   "pantalla": [
+    "En casa hay un adulto mayor y no saben de cuánto es la pensión."
+   ],
+   "voz": "¿Te suena conocido? En casa hay un adulto mayor y no saben de cuánto es la pensión.",
+   "titulo": "¿Te suena conocido?"
+  },
+  "cierre": {
+   "pantalla": [],
+   "voz": "Cuando tengas una duda, pregúntale a marIA."
+  }
+ },
+ {
+  "id": "02-uma-2026",
+  "pregunta": "¿Cuánto vale la UMA en 2026?",
+  "pasos": [
+   {
+    "pantalla": [
+     "Diaria",
+     "$117.31"
+    ],
+    "voz": "Diaria: $117.31."
+   },
+   {
+    "pantalla": [
+     "Mensual",
+     "$3,566.22"
+    ],
+    "voz": "Mensual: $3,566.22."
+   },
+   {
+    "pantalla": [
+     "Anual",
+     "$42,794.64"
+    ],
+    "voz": "Anual: $42,794.64."
+   },
+   {
+    "pantalla": [
+     "Para pasarlo a pesos:",
+     "multiplica las UMA por su valor",
+     "(diario, mensual o anual)"
+    ],
+    "voz": "Para pasarlo a pesos, multiplica las UMA por el valor que corresponda: diario, mensual o anual."
+   },
+   {
+    "pantalla": [
+     "Ejemplo:",
+     "10 UMA diarias = $1,173.10"
+    ],
+    "voz": "Por ejemplo, diez UMA diarias son $1,173.10."
+   }
+  ],
+  "fuente": "DOF, 9 ene 2026 · EV-0006",
+  "gancho": {
+   "pantalla": [
+    "Te dan una cantidad en UMA y no sabes cuántos pesos son."
+   ],
+   "voz": "¿Ya te pasó? Te dan una cantidad en UMA y no sabes cuántos pesos son.",
+   "titulo": "¿Ya te pasó?"
+  },
+  "cierre": {
+   "pantalla": [],
+   "voz": "Cuando tengas una duda, pregúntale a marIA."
+  }
+ },
+ {
+  "id": "03-refrendo",
+  "pregunta": "¿El refrendo se puede pagar en línea?",
+  "pasos": [
+   {
+    "pantalla": [
+     "Sí se puede",
+     "Se paga en línea"
+    ],
+    "voz": "Sí se puede: el refrendo se paga en línea."
+   },
+   {
+    "pantalla": [
+     "Ten a la mano:",
+     "tu placa",
+     "el número de serie"
+    ],
+    "voz": "Antes de empezar, ten a la mano dos datos: tu placa y el número de serie de tu vehículo."
+   },
+   {
+    "pantalla": [
+     "Revisa el monto antes de confirmar"
+    ],
+    "voz": "Al momento de pagar, revisa el monto que te aparezca antes de confirmar."
+   },
+   {
+    "pantalla": [
+     "Fecha límite:",
+     "31 de marzo de cada año"
+    ],
+    "voz": "La fecha límite es el treinta y uno de marzo de cada año."
+   },
+   {
+    "pantalla": [
+     "Después de pagar:",
+     "recoge tu recibo y tarjeta de circulación en Recaudación de Rentas",
+     "(dentro de 30 días)"
+    ],
+    "voz": "Después de pagar, tienes treinta días para recoger tu recibo y tu tarjeta de circulación en la Recaudación de Rentas más cercana."
+   }
+  ],
+  "advertencia": "El monto publicado ($809) trae fundamento de la Ley de Ingresos 2025 y se confirma al pagar.",
+  "fuente": "EV-0002 · Registro de trámites de Nayarit, ficha 880",
+  "gancho": {
+   "pantalla": [
+    "Te toca pagar el refrendo y no sabes si se puede en línea."
+   ],
+   "voz": "¿Estás pasando por esto? Te toca pagar el refrendo y no sabes si se puede en línea."
+  },
+  "enlace": {
+   "pantalla": [
+    "hacienda.minayarit.gob.mx",
+    "/pagos/consulta-de-adeudos",
+    "/vehiculo-4"
+   ],
+   "voz": "El enlace oficial para pagar está en la publicación. Y cuando tengas una duda, pregúntale a marIA."
+  }
+ },
+ {
+  "id": "04-nss",
+  "pregunta": "¿Cómo consulto mi Número de Seguridad Social?",
+  "bloqueado": "La Ficha F4 hallada no trae los pasos de consulta y marca requisitos y plazo POR CONFIRMAR."
+ },
+ {
+  "id": "05-tope-codi",
+  "pregunta": "¿Cuánto es lo máximo que se puede cobrar con CoDi?",
+  "pasos": [
+   {
+    "pantalla": [
+     "$8,000",
+     "por operación"
+    ],
+    "voz": "$8,000 por operación."
+   },
+   {
+    "pantalla": [
+     "Montos mayores: transferencia referenciada"
+    ],
+    "voz": "Montos mayores, por transferencia referenciada."
+   },
+   {
+    "pantalla": [
+     "¿Más de $8,000?",
+     "Usa transferencia referenciada"
+    ],
+    "voz": "Si el cobro es de más de $8,000, usa una transferencia referenciada."
+   }
+  ],
+  "fuente": "Banxico, verificado 18 dic 2026",
+  "gancho": {
+   "pantalla": [
+    "Vas a cobrar una cantidad grande con CoDi y no sabes si pasa."
+   ],
+   "voz": "Antes de cobrar, ojo: Vas a cobrar una cantidad grande con CoDi y no sabes si pasa.",
+   "titulo": "Antes de cobrar, ojo:"
+  },
+  "cierre": {
+   "pantalla": [],
+   "voz": "Cuando tengas una duda, pregúntale a marIA."
+  }
+ },
+ {
+  "id": "06-ley-codi",
+  "pregunta": "¿La ley obliga a cobrar con CoDi?",
+  "pasos": [
+   {
+    "pantalla": [
+     "No por nombre"
+    ],
+    "voz": "No por nombre."
+   },
+   {
+    "pantalla": [
+     "Obliga a aceptar medios digitales"
+    ],
+    "voz": "La Ley de Economía Digital para Pagos Digitales y Electrónicos obliga a aceptar medios digitales."
+   },
+   {
+    "pantalla": [
+     "Pero no impone CoDi"
+    ],
+    "voz": "Pero no impone CoDi."
+   },
+   {
+    "pantalla": [
+     "Sí: aceptar medios digitales",
+     "No: que sea a fuerza CoDi"
+    ],
+    "voz": "O sea: sí debes aceptar medios digitales, pero la ley no te obliga a que sea CoDi."
+   }
+  ],
+  "fuente": "Ley de Economía Digital para Pagos Digitales y Electrónicos",
+  "gancho": {
+   "pantalla": [
+    "Tienes un negocio y te dijeron que a fuerza debes cobrar con CoDi."
+   ],
+   "voz": "¿Te dijeron esto? Tienes un negocio y te dijeron que a fuerza debes cobrar con CoDi.",
+   "titulo": "¿Te dijeron esto?"
+  },
+  "cierre": {
+   "pantalla": [],
+   "voz": "Cuando tengas una duda, pregúntale a marIA."
+  }
+ },
+ {
+  "id": "07-poblacion-nayarit",
+  "pregunta": "Municipios de Nayarit: del más chico al más grande",
+  "pasos": [
+   {
+    "pantalla": [
+     "San Pedro Lagunillas 7,683",
+     "Amatlán de Cañas 11,536",
+     "Huajicori 12,230",
+     "La Yesca 13,719",
+     "Ahuacatlán 15,393"
+    ],
+    "voz": "San Pedro Lagunillas 7,683. Amatlán de Cañas 11,536. Huajicori 12,230. La Yesca 13,719. Ahuacatlán 15,393."
+   },
+   {
+    "pantalla": [
+     "Jala 19,321",
+     "Ruiz 24,096",
+     "Santa María del Oro 24,911",
+     "Ixtlán del Río 29,299",
+     "Tuxpan 30,064"
+    ],
+    "voz": "Jala 19,321. Ruiz 24,096. Santa María del Oro 24,911. Ixtlán del Río 29,299. Tuxpan 30,064."
+   },
+   {
+    "pantalla": [
+     "Rosamorada 33,567",
+     "Tecuala 37,135",
+     "Acaponeta 37,232",
+     "San Blas 41,518",
+     "Del Nayar 47,550"
+    ],
+    "voz": "Rosamorada 33,567. Tecuala 37,135. Acaponeta 37,232. San Blas 41,518. Del Nayar 47,550."
+   },
+   {
+    "pantalla": [
+     "Xalisco 65,229",
+     "Compostela 77,436",
+     "Santiago Ixcuintla 93,981",
+     "Bahía de Banderas 187,632",
+     "Tepic 425,924"
+    ],
+    "voz": "Xalisco 65,229. Compostela 77,436. Santiago Ixcuintla 93,981. Bahía de Banderas 187,632. Tepic 425,924."
+   },
+   {
+    "pantalla": [
+     "¿En cuál vives tú?",
+     "Sigue a marIA"
+    ],
+    "voz": "¿Y tú, en cuál vives? Sigue a marIA."
+   }
+  ],
+  "fuente": "INEGI, Censo 2020 · Total estatal 1,235,456",
+  "gancho": {
+   "pantalla": [
+    "¿Cuánta gente vive en tu municipio?"
+   ],
+   "voz": "¿Sabes cuánta gente vive en tu municipio?",
+   "titulo": "¿Lo sabías?"
+  }
+ }
+]
