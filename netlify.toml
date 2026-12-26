@@ -38,12 +38,15 @@
     # inyectado en la página no se ejecuta. Por eso no puede haber <script>
     # con código ni atributos onclick= en el HTML publicado (el de /orbe vive
     # en public/orbe/*.js). 'unsafe-inline' queda solo en style-src, por los
-    # style="..." de /orbe: permite estilos, no código. connect-src incluye
-    # nominatim.openstreetmap.org (reverse-geocode de /orbe); PENDIENTE
-    # (ya pasaba antes): el mapa de /orbe baja sus tiles por connect-src y usa
-    # un worker blob:, y la app principal usa *.googleapis.com; esta política
-    # no los permite todavía.
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://nominatim.openstreetmap.org; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    # style="..." de /orbe: permite estilos, no código. Cada sitio
+    # externo está por una función concreta; agregar solo hosts exactos:
+    # - connect-src googleapis.com: Firebase (Firestore, sesión, archivos).
+    #   server.arcgisonline.com y tile.openstreetmap.org: mapa de /orbe, que
+    #   baja sus tiles con fetch. nominatim: dirección a partir del punto.
+    # - worker-src blob: MapLibre dibuja el mapa en un worker propio.
+    # - script-src apis.google.com (solo esas rutas) y frame-src
+    #   firebaseapp.com: ventana de "Entrar con Google" de Firebase.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://apis.google.com/js/ https://apis.google.com/_/scs/; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://nominatim.openstreetmap.org https://server.arcgisonline.com https://tile.openstreetmap.org https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebasestorage.googleapis.com; worker-src 'self' blob:; frame-src https://project-be04a520-1bfa-40f9-818.firebaseapp.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 
 # PC-4: microphone=(self) SOLO para /orbe/* — el microphone=() global de
 # arriba rompía la voz de marIA. Este bloque, más específico, prevalece
