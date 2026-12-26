@@ -30,6 +30,9 @@ aunque el código actual esté limpio. Rotar = generar llave nueva y revocar la 
   `main`, compila y confirma que la llave no aparezca en `dist/`.
 - Ejecución local antes de subir cambios: `node scripts/verificar-regresiones.mjs --con-bundle`
 
+- `scripts/centinela.mjs` vigila la seguridad de todas las capas (reglas, servidor,
+  funciones, base de datos, navegador, CI). Ver [`CENTINELA.md`](./CENTINELA.md).
+
 ## 3. Flujo con AI Studio (causa raíz de los incidentes)
 
 AI Studio empuja desde una copia local que puede estar días atrás de `main`.

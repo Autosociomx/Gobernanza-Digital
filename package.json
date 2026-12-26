@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "centinela": "node scripts/centinela.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

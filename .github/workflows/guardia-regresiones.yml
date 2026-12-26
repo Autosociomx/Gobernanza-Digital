@@ -80,6 +80,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
+      - name: Centinela ORBE (hallazgos nuevos)
+        run: node scripts/centinela.mjs --ci
       - run: npm ci
       - run: npm audit --omit=dev --audit-level=high
       - name: Detectar secretos comunes versionados

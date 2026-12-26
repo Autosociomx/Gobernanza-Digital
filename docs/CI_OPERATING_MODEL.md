@@ -7,7 +7,7 @@ La CI no existe para producir un botón verde. Cada gate representa una garantí
 - **Preflight:** checkout limpio, Node fijado, instalación desde lockfile, configuración efímera y Guardia de regresiones.
 - **Tipos:** TypeScript.
 - **Tests:** suite Vitest completa.
-- **Seguridad:** vulnerabilidades de producción y detección de secretos comunes.
+- **Seguridad:** vulnerabilidades de producción y detección de secretos comunes y Centinela ORBE (falla solo con hallazgos nuevos; la deuda conocida sigue abierta).
 - **Build:** compilación completa y verificación del bundle.
 
 ## Reglas
