@@ -11,6 +11,7 @@ en <audio>/<id>.cortes.json. Si falta alguno, ese reel NO se renderiza: no hay v
 import argparse, json, subprocess, tempfile, time
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+from guardian import revisar
 
 W, H, FPS = 1080, 1920, 30
 VELOCIDAD = 0.9  # "velocidad 90": el modelo de voz no la trae, se aplica aquí
@@ -183,6 +184,9 @@ def main():
     for r in reels:
         if "bloqueado" in r:
             informe[r["id"]] = {"bloqueado": r["bloqueado"]}; continue
+        faltas = revisar(r, reels)
+        if faltas:  # sin pasar el guardián no hay video
+            informe[r["id"]] = {"bloqueado": "guardián: " + "; ".join(faltas)}; continue
         try:
             out, seg = render(r, a.audio, a.salida)
             informe[r["id"]] = {"archivo": str(out), "segundos_render": round(seg, 1)}

@@ -30,7 +30,8 @@
    "pantalla": [
     "En casa hay un adulto mayor y no saben de cuánto es la pensión."
    ],
-   "voz": "¿Estás pasando por esto? En casa hay un adulto mayor y no saben de cuánto es la pensión."
+   "voz": "¿Te suena conocido? En casa hay un adulto mayor y no saben de cuánto es la pensión.",
+   "titulo": "¿Te suena conocido?"
   },
   "cierre": {
    "pantalla": [],
@@ -83,7 +84,8 @@
    "pantalla": [
     "Te dan una cantidad en UMA y no sabes cuántos pesos son."
    ],
-   "voz": "¿Estás pasando por esto? Te dan una cantidad en UMA y no sabes cuántos pesos son."
+   "voz": "¿Ya te pasó? Te dan una cantidad en UMA y no sabes cuántos pesos son.",
+   "titulo": "¿Ya te pasó?"
   },
   "cierre": {
    "pantalla": [],
@@ -183,7 +185,8 @@
    "pantalla": [
     "Vas a cobrar una cantidad grande con CoDi y no sabes si pasa."
    ],
-   "voz": "¿Estás pasando por esto? Vas a cobrar una cantidad grande con CoDi y no sabes si pasa."
+   "voz": "Antes de cobrar, ojo: Vas a cobrar una cantidad grande con CoDi y no sabes si pasa.",
+   "titulo": "Antes de cobrar, ojo:"
   },
   "cierre": {
    "pantalla": [],
@@ -225,7 +228,8 @@
    "pantalla": [
     "Tienes un negocio y te dijeron que a fuerza debes cobrar con CoDi."
    ],
-   "voz": "¿Estás pasando por esto? Tienes un negocio y te dijeron que a fuerza debes cobrar con CoDi."
+   "voz": "¿Te dijeron esto? Tienes un negocio y te dijeron que a fuerza debes cobrar con CoDi.",
+   "titulo": "¿Te dijeron esto?"
   },
   "cierre": {
    "pantalla": [],
