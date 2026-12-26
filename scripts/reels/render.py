@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Plantilla de reel de marIA (1080x1920): pregunta, pasos, advertencia, voz y subtítulos.
 
-Voz: un archivo por segmento en <audio>/<id>/<NN>.mp3 (00 = pregunta).
-Si falta alguno, ese reel NO se renderiza: no hay voz sustituta.
+Voz: una sola toma por reel en <audio>/<id>.mp3 y los tiempos de cambio de imagen
+en <audio>/<id>.cortes.json. Si falta alguno, ese reel NO se renderiza: no hay voz sustituta.
 
   render.py --textos                 lista el texto exacto de cada segmento de voz
   render.py --maqueta DIR            imágenes fijas para revisar diseño (sin voz)
@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
+VELOCIDAD = 0.9  # "velocidad 90": el modelo de voz no la trae, se aplica aquí
 BG, PANEL, TEXT, MUTED = "#04101b", "#081725", "#f3f8fb", "#a3b8c4"
 CYAN, WARN = "#59efe0", "#ffc700"
 FONTS = "/usr/share/fonts/truetype/dejavu/DejaVuSans{}.ttf"
@@ -119,39 +120,38 @@ def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-y", "-v", "error", *map(str, args)], check=True)
 
 def render(reel, audio, salida):
+    """Una sola toma de voz por reel: el audio nunca se corta, solo cambia la imagen."""
     segs = segmentos(reel)
-    mp3 = [audio / reel["id"] / f"{i:02d}.mp3" for i in range(len(segs))]
-    faltan = [p.name for p in mp3 if not p.is_file()]
+    voz, marcas = audio / f"{reel['id']}.mp3", audio / f"{reel['id']}.cortes.json"
+    faltan = [p.name for p in (voz, marcas) if not p.is_file()]
     if faltan:
-        raise FileNotFoundError(f"voz no disponible, faltan segmentos {faltan}")
+        raise FileNotFoundError(f"voz no disponible, faltan {faltan}")
+    # cortes: segundo de la toma original en que empieza la primera palabra de cada segmento
+    cortes = json.loads(marcas.read_text())
+    if len(cortes) != len(segs):
+        raise ValueError(f"{reel['id']}: {len(cortes)} cortes para {len(segs)} segmentos")
     t0 = time.monotonic()
+    fin = duracion(voz) / VELOCIDAD + 0.5
+    ini = [0] + [c / VELOCIDAD - 0.08 for c in cortes[1:]] + [fin]
     with tempfile.TemporaryDirectory() as tmp:
-        tmp, partes = Path(tmp), []
-        for i, (seg, voz) in enumerate(zip(segs, mp3)):
-            dur = duracion(voz) + 0.5
+        tmp, lista = Path(tmp), []
+        for i, seg in enumerate(segs):
+            dur = ini[i + 1] - ini[i]
             subs = subtitulos(seg["voz"])
             total = sum(map(len, subs))
-            lista = []
             for j, sub in enumerate(subs):
                 png = tmp / f"{i:02d}_{j:02d}.png"
                 cuadro(reel, seg, sub).save(png)
                 lista.append(f"file '{png}'\nduration {dur * len(sub) / total:.3f}\n")
-            lista.append(f"file '{png}'\n")
-            txt = tmp / f"{i:02d}.txt"; txt.write_text("".join(lista))
-            parte = tmp / f"{i:02d}.mp4"
-            ffmpeg("-f", "concat", "-safe", "0", "-i", txt, "-i", voz,
-                   "-vf", f"fps={FPS},tpad=stop_mode=clone:stop_duration={dur:.3f}",
-                   "-af", "apad", "-t", f"{dur:.3f}",
-                   "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                   "-c:a", "aac", "-ar", "48000", "-ac", "2", parte)
-            partes.append(f"file '{parte}'\n")
-        txt = tmp / "todo.txt"; txt.write_text("".join(partes))
+        lista.append(f"file '{png}'\n")
+        txt = tmp / "cuadros.txt"; txt.write_text("".join(lista))
         out = salida / f"{reel['id']}.mp4"
-        # se recodifica todo de una vez: unir sin recodificar se traba en algunos reproductores
-        ffmpeg("-f", "concat", "-safe", "0", "-i", txt, "-vf", f"fps={FPS},format=yuv420p",
+        ffmpeg("-f", "concat", "-safe", "0", "-i", txt, "-i", voz,
+               "-vf", f"fps={FPS},tpad=stop_mode=clone:stop_duration=2,format=yuv420p",
+               "-af", f"atempo={VELOCIDAD},apad", "-t", f"{fin:.3f}",
                "-c:v", "libx264", "-profile:v", "main", "-level", "4.0", "-g", FPS * 2,
-               "-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", "128k",
-               "-ar", "48000", "-ac", "2", "-movflags", "+faststart", out)
+               "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+               "-movflags", "+faststart", out)
     return out, time.monotonic() - t0
 
 def main():
@@ -167,7 +167,7 @@ def main():
         for r in reels:
             if "bloqueado" not in r:
                 for i, s in enumerate(segmentos(r)):
-                    print(f"{r['id']}/{i:02d}.mp3\t{r.get('tts', [])[i] if r.get('tts') else s['voz']}")
+                    print(f"{r['id']}/{i:02d}\t{s['voz']}")
         return
     if a.maqueta:
         a.maqueta.mkdir(parents=True, exist_ok=True)
