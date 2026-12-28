@@ -47,17 +47,33 @@ def auditar_combinado(d):
 
 def auditar_estado(ruta, d):
     x = cargar(ruta)
-    filas = x.get("municipios") or x.get("clasificados", []) + x.get("por_verificar", [])
-    idx = {(r["estado"], nombre(r)): r for r in d["calificados"] + d["por_verificar"]}
+    filas = []
+    for k in ("municipios", "clasificados", "por_verificar"):
+        if isinstance(x.get(k), list):
+            filas += [r for r in x[k] if isinstance(r, dict)]
+        if k == "municipios" and filas:
+            break
+    estado = x.get("estado") or next((r["estado"] for r in filas if r.get("estado")), None)
+    todos = d["calificados"] + d["por_verificar"]
+    idx = {(r["estado"], nombre(r)): r for r in todos}
     difs = collections.defaultdict(list)
+    vistos = set()
     for r in filas:
-        m = idx.get((r["estado"], nombre(r)))
+        est = r.get("estado") or estado or ("Nayarit" if "nayarit" in ruta else None)
+        estado = estado or est
+        vistos.add(nombre(r))
+        m = idx.get((est, nombre(r)))
         if m is None:
             difs["ausente en combinado"].append((nombre(r), None, None))
             continue
+        if "clasificacion_rezago" in r:
+            r = dict(r, clase_rezago=r["clasificacion_rezago"])
         for c in CAMPOS:
             if c in r and str(r[c]).lower() != str(m.get(c)).lower():
                 difs[c].append((nombre(r), r[c], m.get(c)))
+    for r in todos:
+        if r["estado"] == estado and nombre(r) not in vistos and r.get("tipo") != "estatal":
+            difs["ausente en archivo estatal"].append((nombre(r), None, None))
     print(f"\n== {ruta}: {len(filas)} registros")
     if "avance" in x:
         print("  avance:", x["avance"], "| lista 'pendientes':", x.get("pendientes"))
