@@ -141,13 +141,13 @@ async function startServer() {
       const finalPrompt = context ? `${context}\n\nPregunta del usuario: ${message}` : message;
       const ai = getAI();
       
-      let model = "gemini-3.6-flash";
+      let model = "gemini-3.8-flash";
       let config: any = {
         systemInstruction: systemPrompt,
       };
 
       if (useThinking) {
-        model = "gemini-3.1-pro-preview";
+        model = "gemini-4-carbon";
         config.thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH }; 
       } else if (useMaps) {
         config.tools = [{ googleMaps: {} }];
@@ -207,7 +207,7 @@ async function startServer() {
       `;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
+        model: "gemini-3.8-flash",
         contents: prompt,
         config: {
           responseMimeType: "application/json",

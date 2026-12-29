@@ -514,8 +514,8 @@ export const PlatformLanding = ({ onNavigate }: PlatformLandingProps) => {
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs font-mono">
                   {[
                     { silla: 'Silla 1', model: 'Groq (LLaMA 3.3)', mode: 'API Servidor' },
-                    { silla: 'Silla 2', model: 'Google Gemini 3.5', mode: 'API Servidor' },
-                    { silla: 'Silla 3', model: 'Anthropic Claude', mode: 'API Servidor' },
+                    { silla: 'Silla 2', model: 'Google Gemini 3.8 Flash', mode: 'API Servidor' },
+                    { silla: 'Silla 3', model: 'Anthropic Claude Haiku 5.5', mode: 'API Servidor' },
                     { silla: 'Silla 4', model: 'Kimi (Moonshot)', mode: 'API Servidor' },
                     { silla: 'Silla 5', model: 'Jules (Google)', mode: 'Pull Request PR' }
                   ].map((s, idx) => (
