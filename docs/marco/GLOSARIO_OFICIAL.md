@@ -1,13 +1,14 @@
 # Glosario Oficial — Nayarit Digital · ConnectX · SOATM
 
-Vocabulario normativo del proyecto. Toda superficie pública (componentes, docs, oficios, ponencias) debe usar estas formas. La Guardia de regresiones valida estas reglas en CI.
+Vocabulario normativo del proyecto. Toda superficie pública (componentes, docs, oficios, ponencias) debe usar estas formas. Estas reglas se revisan a mano: la Guardia de regresiones todavía no las valida.
 
 ## 1. Identidad nominal
 
 | Capa | Forma oficial | Prohibido / corregir |
 |---|---|---|
 | Programa público | **Nayarit Digital · ConnectX** | "ConnectX" a secas en material institucional |
-| Arquitectura | **SOATM — Sistema Operativo de Administración Territorial** | "la plataforma", "el sistema" a secas en docs formales |
+| Arquitectura | **SOATM — Sistema Operativo de Atención de Trámites Mexicanos** (definición original, confirmada el 10 nov 2026; registrada aquí el 30 dic 2026). No usar otras expansiones | "la plataforma", "el sistema" a secas en docs formales |
+| Cara pública | **marIA** (nombre, saludo y frase sin cambios) | "Aura" o "ORBE" como nombre público |
 | Núcleo técnico | Orbe Central (Aura) | Usar "Aura" como si fuera el producto público |
 | Identidad municipal | Nayarit ID | "ID Nayarit", "NayaritID" (variantes) |
 
@@ -55,4 +56,4 @@ Prohibido: como porcentaje ("Soberanía 98.4%"), como adjetivo decorativo, "sobe
 
 ## 9. Citas legales
 
-Toda cita legal en código o docs debe existir en la **Biblioteca Legal (Tepic · Nayarit · Federación)** con artículo verificado. La Guardia falla si un componente cita "Art. N" sin referencia cruzada.
+Toda cita legal en código o docs debe existir en la **Biblioteca Legal (Tepic · Nayarit · Federación)** con artículo verificado. La Guardia todavía no comprueba esta regla.

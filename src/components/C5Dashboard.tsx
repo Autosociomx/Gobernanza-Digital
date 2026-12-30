@@ -881,9 +881,9 @@ function IAView() {
   const [autoSpeak, setAutoSpeak] = useState(false);
 
   const greets = {
-    es: 'Presidenta Geraldine Ponce, el Asistente IA de ConnectX está listo. ¿Desea un reporte de la eficiencia en colonias o el estatus de la recaudación digital en Tepic?',
-    cora: "Presidenta Geraldine Ponce, ConnectX IA amu'u tyu'un. ¿Tyu'un ne'ij tyu'uti'in Tepic?",
-    wixarika: 'Geraldine Ponce keniu, ConnectX IA keniu. ¿Kewa pikanetsi\'iwau Tepic?'
+    es: 'Presidencia Municipal, el Asistente IA de ConnectX está listo. ¿Desea un reporte de la eficiencia en colonias o el estatus de la recaudación digital en Tepic?',
+    cora: "Presidencia Municipal, ConnectX IA amu'u tyu'un. ¿Tyu'un ne'ij tyu'uti'in Tepic?",
+    wixarika: 'Presidencia Municipal keniu, ConnectX IA keniu. ¿Kewa pikanetsi\'iwau Tepic?'
   };
 
   const getPageContext = React.useCallback(() => {
@@ -992,7 +992,7 @@ function IAView() {
                    {msg.content}
                  </div>
                  <span className="text-[10px] text-slate-600 mt-3 font-black uppercase tracking-widest px-2">
-                   {msg.role === 'user' ? 'G. Ponce' : 'ConnectX Strategic AI'} · {new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                   {msg.role === 'user' ? 'Usuario' : 'ConnectX Strategic AI'} · {new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                  </span>
               </motion.div>
             ))}
@@ -1622,7 +1622,7 @@ function MetricView() {
 function GabineteView() {
   const officials = [
     {
-      name: "Geraldine Ponce",
+      name: "Titular de la Presidencia",
       title: "Presidenta Municipal",
       department: "Presidencia",
       kpiName: "Aprobación Ciudadana",
@@ -1633,7 +1633,7 @@ function GabineteView() {
       projects: 12
     },
     {
-      name: "Alejandro Galván",
+      name: "Titular de Tesorería",
       title: "Jefe de Gabinete",
       department: "Gabinete",
       kpiName: "Eficiencia Operativa",
@@ -1644,7 +1644,7 @@ function GabineteView() {
       projects: 8
     },
     {
-      name: "Mtra. Blanca Simancas",
+      name: "Titular de la Secretaría",
       title: "Secretaria del Ayuntamiento",
       department: "Secretaría",
       kpiName: "Trámites Digitalizados",
@@ -1655,7 +1655,7 @@ function GabineteView() {
       projects: 5
     },
     {
-      name: "Lic. Carlos Robles",
+      name: "Titular de Obras Públicas",
       title: "Director de Obras Públicas",
       department: "Infraestructura",
       kpiName: "Obras en Tiempo",
@@ -1671,6 +1671,7 @@ function GabineteView() {
     <div className="space-y-8">
       <div>
         <h2 className="text-2xl font-serif font-black text-white mb-2">Gabinete en Tiempo Real</h2>
+        <p className="text-amber-400 text-xs font-bold uppercase tracking-widest">SIMULADO · cifras y fotografías de demostración</p>
         <p className="text-slate-400">Adiós al directorio web tradicional. Aquí los ciudadanos evalúan el desempeño real, el tiempo de respuesta y la eficiencia de cada servidor público. Cuentas claras para construir confianza.</p>
       </div>
 

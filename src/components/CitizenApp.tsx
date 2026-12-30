@@ -245,7 +245,7 @@ export function CitizenApp({
   const translations = {
     es: {
       welcome: `Hola, ${profile.name.split(' ')[0]}`,
-      ai_greet: `¡Hola ${profile.name.split(' ')[0]}! Soy tu Asistente de Nayarit Digital Certificado. Puedo ayudarte con tus reportes técnicos, salud preventiva o cualquier duda sobre los Comités Ciudadanos. ¿En qué te puedo apoyar hoy?`,
+      ai_greet: `¡Hola ${profile.name.split(' ')[0]}! Soy tu Asistente de Nayarit Digital. Puedo ayudarte con tus reportes técnicos, salud preventiva o cualquier duda sobre los Comités Ciudadanos. ¿En qué te puedo apoyar hoy?`,
       home: "Inicio",
       forum: "Campaña",
       networks: "Redes",
@@ -1671,8 +1671,8 @@ function TesoreriaYTramitesView({ onPay, onBack }: { onPay: (item: any) => void,
            Módulo 01 — Ecosistema de Pagos Digitales
         </h3>
         {[
-          { icon: Droplets, title: 'Servicio de Agua - Junio 2026', val: '$240.00', status: 'Certificado', color: 'text-blue-500' },
-          { icon: FileText, title: 'Renovación de Licencia', val: '$850.00', status: 'Certificado', color: 'text-magenta-500' },
+          { icon: Droplets, title: 'Servicio de Agua - Junio 2026', val: '$240.00', status: 'Demostración', color: 'text-blue-500' },
+          { icon: FileText, title: 'Renovación de Licencia', val: '$850.00', status: 'Demostración', color: 'text-magenta-500' },
         ].map((item, i) => (
           <div key={i} className="flex items-center justify-between p-5 bg-white border border-slate-200 rounded-3xl shadow-sm hover:border-emerald-200 transition-colors">
              <div className="flex items-center gap-4">
@@ -1998,7 +1998,7 @@ function ProfileView({
               </div>
               <div>
                  <p className="text-[10px] font-black text-white uppercase tracking-tight">Estándar de Gestión Pública</p>
-                 <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest leading-tight">Certificado: Google Cloud · Gemini · Claude</p>
+                 <p className="text-[9px] text-white/40 font-bold uppercase tracking-widest leading-tight">Herramientas: Google Cloud · Gemini · Claude</p>
               </div>
            </div>
            <div className="px-3 py-1 bg-magenta-500/10 rounded-full border border-magenta-500/20">
@@ -2116,9 +2116,9 @@ function SecurityCenterView({ user, onBack }: { user: FirebaseUser | null, onBac
                <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5 text-magenta-400" />
                </div>
-               <p className="text-[10px] font-black uppercase tracking-widest text-white/50">Certificado de Gobernanza Digital</p>
+               <p className="text-[10px] font-black uppercase tracking-widest text-white/50">Prototipo de Gobernanza Digital</p>
             </div>
-            <h3 className="text-xl font-serif font-black mb-6 leading-tight">Ecosistema Público Auditado por Google Cloud & Gemini AI</h3>
+            <h3 className="text-xl font-serif font-black mb-6 leading-tight">Prototipo independiente, sin auditoría externa ni endoso oficial</h3>
             
             <div className="space-y-4">
                <div className="flex items-center justify-between py-2 border-b border-white/10">
@@ -2156,7 +2156,7 @@ function SecurityCenterView({ user, onBack }: { user: FirebaseUser | null, onBac
             <div className="flex items-start gap-3">
                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
                <p className="text-[11px] text-emerald-800 font-medium leading-relaxed">
-                  Los datos de **Identificación, Teléfono, Correo y Domicilio** son validados físicamente por personal certificado.
+                  Los datos de **Identificación, Teléfono, Correo y Domicilio** no se validan: esta es una demostración.
                </p>
             </div>
             <div className="flex items-start gap-3">

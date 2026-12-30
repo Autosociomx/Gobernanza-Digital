@@ -175,6 +175,12 @@ export function MunicipalLettersView({ onBack, profile }: { onBack: () => void, 
     doc.text(`Verificación por Blockchain Municipal: Bloque Validado SHA-256`, 20, 215);
 
     // Save the PDF
+    for (let i = 1; i <= doc.getNumberOfPages(); i++) {
+      doc.setPage(i);
+      doc.setTextColor(220, 38, 38);
+      doc.setFontSize(16);
+      doc.text('DEMOSTRACIÓN — SIN VALIDEZ OFICIAL', 105, 10, { align: 'center' });
+    }
     doc.save(`Carta_Municipal_${selectedTemplate}_Tepic.pdf`);
   };
 
@@ -408,6 +414,7 @@ export function MunicipalLettersView({ onBack, profile }: { onBack: () => void, 
             >
               {/* Actual Document Sheet Mockup */}
               <div className=" bg-white text-slate-800 p-6 rounded-[2.5rem] border border-slate-200 shadow-2xl relative space-y-8 font-serif leading-relaxed text-sm">
+                <p className="text-center text-sm font-black text-red-600 border-2 border-red-600 rounded-xl py-2">DEMOSTRACIÓN — SIN VALIDEZ OFICIAL</p>
                 {/* Official Stamp Header */}
                 <div className="flex justify-between items-start border-b border-slate-300 pb-6">
                   <div className="space-y-1">
@@ -418,7 +425,7 @@ export function MunicipalLettersView({ onBack, profile }: { onBack: () => void, 
                   <div className="text-right">
                     <p className="text-xs font-black text-slate-900 tracking-wider">OFICIO: {generatedLetter.id}</p>
                     <p className="text-[9px] text-slate-500 font-bold">EMISIÓN: {generatedLetter.date}</p>
-                    <p className="text-[9px] text-slate-500 font-bold">ESTADO: VÁLIDO & FIRMADO</p>
+                    <p className="text-[9px] text-slate-500 font-bold">DEMOSTRACIÓN — SIN VALIDEZ OFICIAL</p>
                   </div>
                 </div>
 

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04101b">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="ORBE Universal v0.6 — Punto único de acceso a Nayarit Digital con Mapa Vivo Territorial de código abierto (MapLibre + OpenStreetMap), Directorio de Dependencias de Tepic con horarios corregidos y Catálogo Único de 322 modelos (extracción del 7 nov 2026, desactualizada).">
-<title>ORBE · Nayarit Digital — Sesión 21 · 25 nov 2026</title>
+<meta name="description" content="SOATM Universal v0.6 — Punto único de acceso a Nayarit Digital con Mapa Vivo Territorial de código abierto (MapLibre + OpenStreetMap), Directorio de Dependencias de Tepic con horarios corregidos y Catálogo Único de 322 modelos (extracción del 7 nov 2026, desactualizada).">
+<title>SOATM · Nayarit Digital — Sesión 21 · 25 nov 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304101b'/%3E%3Crect x='10' y='10' width='12' height='12' fill='none' stroke='%2359efe0' stroke-width='2' transform='rotate(45 16 16)'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <script src="vendor/maplibre-gl.js"></script>
@@ -433,7 +433,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 <a class="skip-link" href="#view-home">Saltar al contenido principal</a>
-<noscript><p style="padding:16px;text-align:center">ORBE necesita JavaScript activado para funcionar como demostración interactiva.</p></noscript>
+<noscript><p style="padding:16px;text-align:center">SOATM necesita JavaScript activado para funcionar como demostración interactiva.</p></noscript>
 <div class="demo">PROTOTIPO DEMOSTRATIVO INDEPENDIENTE · Mapa de código abierto (MapLibre + OpenStreetMap) · 43 sedes en Tepic con horarios corregidos (42 nodos del censo) · Catálogo de 322 trámites (extracción 7 nov 2026, desactualizada)</div>
 <div class="wix-ribbon" aria-hidden="true"></div>
 <div class="app">
@@ -441,7 +441,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div class="brand">
     <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
     <span class="tsikuri" aria-hidden="true" title="Motivo tsikuri (Ojo de Dios), inspiración wixárika"><i></i><i></i><i></i><i></i></span>
-    <div class="brand-text"><strong>NAYARIT DIGITAL · ORBE — Sesión 21</strong><small>MAPA VIVO DE CÓDIGO ABIERTO · CATÁLOGO 322 (7 NOV 2026)</small></div>
+    <div class="brand-text"><strong>NAYARIT DIGITAL · SOATM — Sesión 21</strong><small>MAPA VIVO DE CÓDIGO ABIERTO · CATÁLOGO 322 (7 NOV 2026)</small></div>
   </div>
   <div class="status-pill" id="statusPill" aria-live="polite">Listo para ayudarte</div>
 </header>
@@ -452,16 +452,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="home">
       <div class="orbe-panel">
       <div class="hero hero-impact">
-        <div class="hero-kicker"><span class="tsikuri" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ORBE · NAYARIT DIGITAL</div>
+        <div class="hero-kicker"><span class="tsikuri" aria-hidden="true"><i></i><i></i><i></i><i></i></span> SOATM · NAYARIT DIGITAL</div>
         <h1 class="hero-title">Llega a la <em>ventanilla correcta</em>.<br>A la primera.</h1>
         <p class="hero-lede">Sin saber qué dependencia toca: marIA te dice <strong>dónde ir, a qué hora abren y qué llevar</strong>, con horarios y teléfonos verificados en Tepic.</p>
-        <div class="hero-stats" role="list" aria-label="ORBE en cifras">
+        <div class="hero-stats" role="list" aria-label="SOATM en cifras">
           <div role="listitem"><strong id="conteoSedes">43</strong><span id="conteoSedesNota">sedes listadas · 1 verificada, 39 corregidas, 3 por confirmar · censo 42 nodos (el 39 se lista en dos sedes)</span></div>
           <div role="listitem"><strong id="conteoModelos">322</strong><span id="conteoModelosNota">trámites · extracción 7 nov 2026</span></div>
           <div role="listitem"><strong>38</strong><span>datos corregidos frente a Google Business</span></div>
         </div>
         <div class="escudo-bar" id="escudoBar" style="border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:rgba(89,239,224,.06);margin:0 0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-          <div><strong>🛡 Escudo ORBE — <span id="escudoScore">…</span>/100</strong><br><small id="escudoNote" style="color:var(--muted)">Índice de soberanía calculado en vivo por Lente ORBE con los datos de este archivo.</small></div>
+          <div><strong>🛡 Escudo SOATM — <span id="escudoScore">…</span>/100</strong><br><small id="escudoNote" style="color:var(--muted)">Índice de soberanía calculado en vivo por Lente SOATM con los datos de este archivo.</small></div>
           <button class="ghost" type="button" id="escudoVerifyBtn" style="white-space:nowrap">Ver verificación</button>
         </div>
         <div id="escudoFindings" aria-live="polite"></div>
@@ -530,7 +530,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
           <button class="primary map-link-btn go-map-btn" type="button" style="flex:1">🗺 Abrir Mapa Vivo en pantalla completa</button>
           <button class="ghost map-link-btn" type="button" id="openCatalogFromCenterBtn" style="flex:1">📚 Explorar los 322 Trámites y Horarios</button>
         </div>
-        <p class="map-link-note">Aviso de proveedores del mapa: el callejero lo sirve <strong>OpenStreetMap</strong> (tile.openstreetmap.org) y el satélite <strong>Esri / Maxar</strong> (server.arcgisonline.com). Al cargar el mapa, tu navegador pide las imágenes a esos servidores; ORBE no les envía tu ubicación ni tus datos. Puedes alternar entre satélite y callejero claro.</p>
+        <p class="map-link-note">Aviso de proveedores del mapa: el callejero lo sirve <strong>OpenStreetMap</strong> (tile.openstreetmap.org) y el satélite <strong>Esri / Maxar</strong> (server.arcgisonline.com). Al cargar el mapa, tu navegador pide las imágenes a esos servidores; SOATM no les envía tu ubicación ni tus datos. Puedes alternar entre satélite y callejero claro.</p>
 
         <div class="cat-pills" role="group" aria-label="Categorías">
           <button class="pill active" type="button" data-cat="all">Todo</button>
@@ -585,7 +585,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
           <ul class="exp-list" id="expedienteHistory" aria-label="Historial del expediente"></ul>
         </div>
         <div class="card side-card" id="orbeSaludCard">
-          <div class="eyebrow">ORBE Salud · Orientación</div>
+          <div class="eyebrow">SOATM Salud · Orientación</div>
           <h3>Al llegar al hospital: primero triaje, luego Trabajo Social</h3>
           <p style="margin-top:8px"><span class="sim-badge">Orientación — no es atención médica</span></p>
           <ol class="triage-steps" aria-label="Orden al llegar al hospital">
@@ -599,7 +599,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
         </div>
         <div class="card side-card" id="inclusionCard">
           <div class="eyebrow">Para todas y todos · Sin barreras digitales</div>
-          <h3>ORBE para todas y todos — culturas indígenas</h3>
+          <h3>SOATM para todas y todos — culturas indígenas</h3>
           <p>En Nayarit están, entre otros, los pueblos wixárika y nayeri. marIA funciona primero por voz y por imágenes, con botones grandes y guía hablada paso a paso.</p>
           <div class="inclusion-actions">
             <button class="primary" type="button" id="inclusionVoiceBtn">🎙 Hablar</button>
@@ -610,9 +610,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
         </div>
       </aside>
     <section class="card canal-unico" aria-label="Canal único" style="margin-top:16px">
-      <div class="eyebrow">Canal único · ORBE</div>
+      <div class="eyebrow">Canal único · SOATM</div>
       <h3>Un solo lugar para reportar y seguir</h3>
-      <p>Tu reporte NO llega al Ayuntamiento: ORBE es un prototipo ciudadano independiente. Aquí están los canales oficiales verificados para que tú mismo lo hagas llegar.</p>
+      <p>Tu reporte NO llega al Ayuntamiento: SOATM es un prototipo ciudadano independiente. Aquí están los canales oficiales verificados para que tú mismo lo hagas llegar.</p>
       <p><strong>Línea 24 h:</strong> 079 · <strong>Atención Ciudadana (Ayuntamiento de Tepic):</strong> 311 265 2791 · <strong>Emergencias:</strong> 911</p>
       <p class="hint">Direccionamiento orientativo: agua y drenaje → SIAPA Tepic; luminaria y basura → Servicios Públicos (DGSPM); bache y vialidad → Obras Públicas; parques → Parques y Jardines. La dependencia exacta de cada reporte aparece en su tarjeta de Seguimiento.</p>
     </section>
@@ -630,7 +630,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="services">
       <div class="eyebrow">Servicios y dependencias de Tepic</div>
       <h2>Servicios, Dependencias y Catálogo Único (322 Modelos, extracción 7 nov 2026)</h2>
-      <p>Explora los servicios de ORBE, el directorio verificado de dependencias de Tepic con horarios corregidos y la asignación completa de los 322 modelos del Catálogo Único de la ATDT (extracción del 7 nov 2026, desactualizada; catalogounico.gob.mx bloqueado con 403, verificado 10 nov 2026).</p>
+      <p>Explora los servicios de SOATM, el directorio verificado de dependencias de Tepic con horarios corregidos y la asignación completa de los 322 modelos del Catálogo Único de la ATDT (extracción del 7 nov 2026, desactualizada; catalogounico.gob.mx bloqueado con 403, verificado 10 nov 2026).</p>
       <div class="cat-pills" role="group" aria-label="Filtrar servicios" style="margin-bottom:14px">
         <button class="pill active" type="button" data-service-filter="all">Todo</button>
         <button class="pill" type="button" data-service-filter="payments">Pagos</button>
@@ -694,10 +694,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <!-- VERTICALES ENLAZADAS (v0.7) — opción A aprobada por Miguel -->
       <div class="card" id="verticalesSection" style="margin-top:16px">
         <div class="eyebrow">Verticales enlazadas — campo y animales (opción A)</div>
-        <h3>Asesoría de campo y de animales, enlazada desde ORBE</h3>
-        <p style="color:var(--muted);font-size:0.75rem;line-height:1.6;margin:4px 0 0">Enlazar no es conectar: cada app vive en su repo y su AI Studio. ORBE solo orienta hacia ellas. Nada de su código está dentro de ORBE.</p>
+        <h3>Asesoría de campo y de animales, enlazada desde SOATM</h3>
+        <p style="color:var(--muted);font-size:0.75rem;line-height:1.6;margin:4px 0 0">Enlazar no es conectar: cada app vive en su repo y su AI Studio. SOATM solo orienta hacia ellas. Nada de su código está dentro de SOATM.</p>
         <div class="capability-result"><h4>🐾 AnimalMaster-IA — Academia inteligente de animales (canónica)</h4><p>Cursos por especie (perros, gatos, caballos, cerdos, bovinos, aves, acuacultura) + chat asesor con Gemini. Estado: contenido por auditar — el curso porcino promete "optimizar el microbioma ruminal" y los cerdos no son rumiantes. <a href="https://ai.studio/apps/fcb4bf6d-487b-4a40-9e64-06beff418145" target="_blank" rel="noopener noreferrer">Ver en AI Studio</a> · <a href="https://github.com/Autosociomx/-AnimalMaster-IA" target="_blank" rel="noopener noreferrer">Repo en GitHub</a></p></div>
-        <div class="capability-result"><h4>🌾 AgroVision 3D — Gemelo digital del terreno (repo Agro)</h4><p>Simulación de riesgos para el campo: gemelo digital 3D, asesor Groq por voz, Protocolo de Lluvia Tepic, NDVI. Nicho: maíz elotero, aguacate, agave. Estado: llaves de Google Maps y Groq pendientes — sin ellas no corre el mapa 3D ni el asesor. Fuera de ORBE por sus APIs de pago (regla de soberanía). <a href="https://ai.studio/apps/a38f105f-05f7-4f76-9bf2-8bf4071c23a9" target="_blank" rel="noopener noreferrer">Ver en AI Studio</a> · <a href="https://github.com/Autosociomx/Agro" target="_blank" rel="noopener noreferrer">Repo en GitHub</a></p></div>
+        <div class="capability-result"><h4>🌾 AgroVision 3D — Gemelo digital del terreno (repo Agro)</h4><p>Simulación de riesgos para el campo: gemelo digital 3D, asesor Groq por voz, Protocolo de Lluvia Tepic, NDVI. Nicho: maíz elotero, aguacate, agave. Estado: llaves de Google Maps y Groq pendientes — sin ellas no corre el mapa 3D ni el asesor. Fuera de SOATM por sus APIs de pago (regla de soberanía). <a href="https://ai.studio/apps/a38f105f-05f7-4f76-9bf2-8bf4071c23a9" target="_blank" rel="noopener noreferrer">Ver en AI Studio</a> · <a href="https://github.com/Autosociomx/Agro" target="_blank" rel="noopener noreferrer">Repo en GitHub</a></p></div>
       </div>
 
       <!-- CUARTA PATA (v0.7) — propuesta, pendiente de voto -->
@@ -805,7 +805,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
   <section class="view" id="view-board" aria-label="Tablero">
     <div class="tracking">
-      <div class="eyebrow">Tablero compartido · ORBE</div>
+      <div class="eyebrow">Tablero compartido · SOATM</div>
       <h2>Tablero</h2>
       <p>Reportes ciudadanos publicados en el tablero compartido (Netlify Blobs). Cada tarjeta muestra fecha y hora, estado del ciclo de 6 estados, dependencia destino, evidencia y calificación. <strong>Prototipo independiente: publicar aquí no es un canal oficial de gobierno.</strong></p>
       <div class="form-grid" style="margin:12px 0">
@@ -841,7 +841,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <!-- MODAL REPORTE -->
 <div class="modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
  <div class="dialog">
-  <div class="dialog-head"><div><div class="eyebrow">ORBE · Territorio</div><h3 id="reportModalTitle">Preparar tu reporte</h3></div><button class="ghost" type="button" data-close="reportModal" aria-label="Cerrar">✕</button></div>
+  <div class="dialog-head"><div><div class="eyebrow">SOATM · Territorio</div><h3 id="reportModalTitle">Preparar tu reporte</h3></div><button class="ghost" type="button" data-close="reportModal" aria-label="Cerrar">✕</button></div>
   <div class="dialog-body">
    <div class="loc-box" aria-label="Ubicación del reporte">
      <div class="eyebrow">Una sola vez · Estoy aquí</div>
@@ -1007,7 +1007,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>window.DUDAS_SEED={"actualizado":"2026-11-25","dudas":[],"esquema":{"estado":"por_confirmar | verificada","fecha":"Fecha y hora del comentario, ISO 8601 con zona horaria.","frase":"Frase exacta del comentario, tal como la escribió la persona.","fuente_pagina":"Página de Facebook donde se publicó (ej. SIAPA Tepic).","fuente_url":"Enlace directo al comentario de Facebook.","respuesta":"Respuesta solo si está verificada con fuente oficial; null si no.","respuesta_fecha":"Fecha de la verificación.","respuesta_fuente":"Fuente oficial de la respuesta (portal .gob.mx, oficio, teléfono verificado)."},"fuente":"Facebook — publicaciones de dependencias (SIAPA Tepic y otras). Recolección manual por Miguel; nada se responde en nombre de ORBE sin su voto.","version":1};</script>
+<script>window.DUDAS_SEED={"actualizado":"2026-11-25","dudas":[],"esquema":{"estado":"por_confirmar | verificada","fecha":"Fecha y hora del comentario, ISO 8601 con zona horaria.","frase":"Frase exacta del comentario, tal como la escribió la persona.","fuente_pagina":"Página de Facebook donde se publicó (ej. SIAPA Tepic).","fuente_url":"Enlace directo al comentario de Facebook.","respuesta":"Respuesta solo si está verificada con fuente oficial; null si no.","respuesta_fecha":"Fecha de la verificación.","respuesta_fuente":"Fuente oficial de la respuesta (portal .gob.mx, oficio, teléfono verificado)."},"fuente":"Facebook — publicaciones de dependencias (SIAPA Tepic y otras). Recolección manual por Miguel; nada se responde en nombre de SOATM sin su voto.","version":1};</script>
 <script>
 (() => {
 "use strict";
@@ -2733,20 +2733,20 @@ function routeCapability(cap,payload={}){
  if(cap==="territory"){setState("clarifying");openReport({category:payload.cat,description:payload.utterance});addContext("Territorio","solicitud territorial","requiere ubicación/consentimiento");return}
  if(cap==="payments"){setState("understanding");setTimeout(()=>{if(_rt!==handleToken)return;setState("resolved");showCapability("payments");addContext("Pagos","consulta/pago","capacidad abierta en demo")},350);return}
  if(cap==="support"){setState("understanding");setTimeout(()=>{if(_rt!==handleToken)return;setState("resolved");showCapability("support");addContext("Apoyos","orientación","programas demostrativos mostrados")},350);return}
- if(cap==="procedures"){const q=payload.utterance||"";if(q&&!findCatalogMatch(q)){setState("clarifying");capabilityResult("homeResult","No encontré ese trámite en el Catálogo","No encontré «"+q+"» en el Catálogo Único ni en las fichas de ORBE. Tu pregunta quedó registrada para alimentar el Catálogo. Puedes buscarlo en el explorador o preguntar por una dependencia de Tepic.");recordUnanswered(q);addContext("marIA","sin respuesta","pregunta registrada: "+q);return}setState("understanding");setTimeout(()=>{if(_rt!==handleToken)return;setState("resolved");showView("services");setTimeout(()=>{const el=$("catalogExplorerSection");if(el)el.scrollIntoView({behavior:"smooth"})},120);addContext("Trámites","Catálogo 322","explorador de 322 trámites abierto")},350);return}
+ if(cap==="procedures"){const q=payload.utterance||"";if(q&&!findCatalogMatch(q)){setState("clarifying");capabilityResult("homeResult","No encontré ese trámite en el Catálogo","No encontré «"+q+"» en el Catálogo Único ni en las fichas de SOATM. Tu pregunta quedó registrada para alimentar el Catálogo. Puedes buscarlo en el explorador o preguntar por una dependencia de Tepic.");recordUnanswered(q);addContext("marIA","sin respuesta","pregunta registrada: "+q);return}setState("understanding");setTimeout(()=>{if(_rt!==handleToken)return;setState("resolved");showView("services");setTimeout(()=>{const el=$("catalogExplorerSection");if(el)el.scrollIntoView({behavior:"smooth"})},120);addContext("Trámites","Catálogo 322","explorador de 322 trámites abierto")},350);return}
  if(cap==="health"){setState("clarifying");showCapability("health");addContext("Salud","orientación","sin diagnóstico autónomo");return}
  if(cap==="human"){setState("human_handoff");showCapability("human");addContext("Atención humana","handoff","solicitud preparada en demo");return}
- if(cap==="passport"){setState("resolved");capabilityResult("homeResult","Pasaporte — SRE (Ficha F5 · POR CONFIRMAR)","La oficina de pasaportes en Tepic es de la Secretaría de Relaciones Exteriores. La ficha F5 de ORBE está POR CONFIRMAR: requisitos, costo y plazo no están verificados, así que marIA no los afirma. No se te pide CURP ni datos personales.");const sre=DEPENDENCIAS_TEPIC.find(d=>/relaciones exteriores|sre/i.test(d.name||""));if(sre&&sre.hasPin)focusDepOnMap(sre.id,false);addContext("Pasaporte","SRE","ficha F5 por confirmar");return}
+ if(cap==="passport"){setState("resolved");capabilityResult("homeResult","Pasaporte — SRE (Ficha F5 · POR CONFIRMAR)","La oficina de pasaportes en Tepic es de la Secretaría de Relaciones Exteriores. La ficha F5 de SOATM está POR CONFIRMAR: requisitos, costo y plazo no están verificados, así que marIA no los afirma. No se te pide CURP ni datos personales.");const sre=DEPENDENCIAS_TEPIC.find(d=>/relaciones exteriores|sre/i.test(d.name||""));if(sre&&sre.hasPin)focusDepOnMap(sre.id,false);addContext("Pasaporte","SRE","ficha F5 por confirmar");return}
  if(cap==="nss"){setState("resolved");capabilityResult("homeResult","Tu NSS — Ficha F4 (verificada 15 nov 2026)","Número de Seguridad Social (IMSS-02-008): gratuito y en línea 24/7. Teléfono IMSS: 800 623 2323. Requisitos y plazo: POR CONFIRMAR en la ficha — marIA ya no los afirma como verificados. marIA no te pide CURP.");showView("services");setTimeout(()=>{const el=$("fichas30Grid");if(el)el.scrollIntoView({behavior:"smooth"})},120);addContext("NSS","F4","ficha verificada 15 nov 2026");return}
  if(cap==="luz_ask"){setState("clarifying");const host=$("homeResult");host.textContent="";const d=document.createElement("div");d.className="capability-result";const h=document.createElement("h4");h.textContent="Luz — ¿qué quieres hacer?";const p=document.createElement("p");p.textContent="«Luz» puede ser pagar tu recibo o contratar el servicio. Elige una opción:";d.append(h,p);const b1=document.createElement("button");b1.className="primary";b1.type="button";b1.textContent="Pagar mi recibo";b1.style.margin="4px 6px 0 0";b1.onclick=()=>routeCapability("payments");const b2=document.createElement("button");b2.className="ghost";b2.type="button";b2.textContent="Contratar el servicio";b2.onclick=()=>routeCapability("contratar_luz");d.append(b1,b2);host.appendChild(d);addContext("Luz","desambiguación","pagar vs contratar");return}
- if(cap==="contratar_luz"){setState("resolved");capabilityResult("homeResult","Contratar luz — CFE (POR CONFIRMAR)","La contratación del servicio eléctrico es con CFE (Nodo 16): ventanilla Lun–Vie 8:00–15:30, teléfono 071. Requisitos y costo: POR CONFIRMAR — no verificados en ORBE. Pagar el recibo es otra cosa y se hace en la capacidad Pagos.");addContext("Luz","contratar","CFE por confirmar");return}
+ if(cap==="contratar_luz"){setState("resolved");capabilityResult("homeResult","Contratar luz — CFE (POR CONFIRMAR)","La contratación del servicio eléctrico es con CFE (Nodo 16): ventanilla Lun–Vie 8:00–15:30, teléfono 071. Requisitos y costo: POR CONFIRMAR — no verificados en SOATM. Pagar el recibo es otra cosa y se hace en la capacidad Pagos.");addContext("Luz","contratar","CFE por confirmar");return}
  fallbackCount++;
  if(fallbackCount>=3){setState("human_handoff");capabilityResult("homeResult","Te paso con una persona","No logré entender tu necesidad después de tres intentos. Puedes reportar un problema en el mapa o llamar a Atención Ciudadana: 311 265 2791 (Lun–Vie 9:00–15:00) o a la línea 079. marIA no guarda lo que dijiste.");fallbackCount=0;addContext("marIA","salida segura","3 intentos sin entender");return}
  if(fallbackCount===2){setState("clarifying");capabilityResult("homeResult","¿Me ayudas con una palabra más?","Puedes decirme, por ejemplo: «Reportar un bache», «Mi NSS» o «Ver el mapa».");addContext("marIA","intención ambigua","segundo intento");return}
  /* Sesión 23 (U-25): a pregunta libre sin respuesta, marIA responde POR
     ESCRITO que no lo encontró — nunca salta al Catálogo en silencio — y la
     pregunta queda registrada en una lista local para alimentar el Catálogo. */
- setState("clarifying");capabilityResult("homeResult","No encontré ese trámite en el Catálogo","No encontré eso en el Catálogo Único ni en las fichas de ORBE. Tu pregunta quedó registrada para alimentar el Catálogo. Puedes preguntarme por una dependencia de Tepic (ej. SSN, SEMOVI, SIAPA, SEDER, IPROVINAY) o reportar un problema en el mapa.");
+ setState("clarifying");capabilityResult("homeResult","No encontré ese trámite en el Catálogo","No encontré eso en el Catálogo Único ni en las fichas de SOATM. Tu pregunta quedó registrada para alimentar el Catálogo. Puedes preguntarme por una dependencia de Tepic (ej. SSN, SEMOVI, SIAPA, SEDER, IPROVINAY) o reportar un problema en el mapa.");
  recordUnanswered(payload.utterance||"");
  addContext("marIA","sin respuesta","pregunta registrada");
 }
@@ -2754,7 +2754,7 @@ function routeCapability(cap,payload={}){
 function showCapability(cap){
  $("capBody").textContent="";
  const cfg={
- payments:{ey:"Pagos y servicios · Enlaces externos",title:"Pagar fuera de ORBE, en el portal oficial",items:[
+ payments:{ey:"Pagos y servicios · Enlaces externos",title:"Pagar fuera de SOATM, en el portal oficial",items:[
   ["💧 Agua — SIAPA Tepic (Nodo 3)","Gustavo Baz No. 68, Fray Junípero Serra · Lun–Vie 8:00–15:30, Sáb 8:00–13:00 · Tel. 311 213 5580. Nota: CEAPA (Nodo 35) NO cobra recibos domésticos."],
   ["⚡ Luz — CFE (Nodo 16)","Av. Independencia No. 107, Centro · Ventanilla Lun–Vie 8:00–15:30 · Teléfono CFE: 071. Pago en línea: sin pago en línea verificado — usa el portal oficial de CFE o llama al 071."],
   ["🏠 Predial — Tesorería Tepic (Nodo 2)","Palacio Municipal, Puebla esq. Amado Nervo · Cajas Lun–Vie 8:00–15:00. Pago en línea: sin pago en línea verificado."]
@@ -2764,7 +2764,7 @@ function showCapability(cap){
   ["🎭 Cultura: CECAN (Nodo 33 — 5 modelos) e IMAC (Nodo 39b)","CECAN: Av. México 115 Nte. (Tel. 311 217 9328). IMAC: Ciudad de las Artes Indígenas, 2º piso (no usar el pin viejo de Los Sauces)."],
   ["🏅 Deporte: INCUFID (Nodo 30 — 6 modelos) e IMCUFIDE (Nodo 39a)","INCUFID: Col. Aviación, Lun–Vie 9:00–19:00 (Tel. 311 213 5860). IMCUFIDE: Unidad Deportiva Morelos."]
  ],note:"Consulta todos los trámites en la pestaña Catálogo 322."},
- procedures:{ey:"Trámites · Catálogo Único 322",title:"ORBE vincula el Catálogo Único con su ventanilla en Tepic",items:[
+ procedures:{ey:"Trámites · Catálogo Único 322",title:"SOATM vincula el Catálogo Único con su ventanilla en Tepic",items:[
   ["📄 214 Modelos Estatales + 108 Municipales","El Catálogo Único dice solo 'Autoridad competente'. marIA te muestra qué dependencia lo atiende en Tepic, su dirección y su horario corregido."],
   ["🏛 43 sedes mapeadas en Tepic (42 nodos del censo)","39 sedes tuvieron correcciones de horario, teléfono o dirección frente a Google Business."]
  ],note:"Abre la pestaña Catálogo 322 para buscar cualquier trámite."},
@@ -3551,7 +3551,7 @@ async function renderDudas(){
  const cnt=$("dudasCount");if(cnt)cnt.textContent=dudas.length+" duda"+(dudas.length===1?"":"s")+" registrada"+(dudas.length===1?"":"s")+" · "+dudas.filter(x=>x.estado==="verificada").length+" verificada"+(dudas.filter(x=>x.estado==="verificada").length===1?"":"s")+".";
  if(!dudas.length){
   const d=document.createElement("div");d.className="card empty";
-  d.textContent="Todavía no hay dudas registradas. Cuando se recojan comentarios de Facebook (SIAPA Tepic y otras dependencias), aparecerán aquí con su frase exacta, su enlace y su fecha. Nada se responde en nombre de ORBE sin voto de Miguel.";
+  d.textContent="Todavía no hay dudas registradas. Cuando se recojan comentarios de Facebook (SIAPA Tepic y otras dependencias), aparecerán aquí con su frase exacta, su enlace y su fecha. Nada se responde en nombre de SOATM sin voto de Miguel.";
   host.appendChild(d);return;
  }
  dudas.forEach(du=>{
@@ -3687,8 +3687,8 @@ function startVoice(target){
  if(!voiceNoticeShown){
   voiceNoticeShown=true;
   const vs=$("voiceStatus");
-  if(vs)vs.textContent="Aviso de voz: al tocar el micrófono, tu audio se envía al reconocimiento de voz de tu navegador o dispositivo (según el navegador, a Google o a Apple) para convertirlo en texto. ORBE no guarda el audio. Toca de nuevo el micrófono para hablar.";
-  toast("Aviso de voz: tu audio se envía al reconocimiento de voz de tu navegador o dispositivo para convertirlo en texto. ORBE no guarda el audio. Toca de nuevo para hablar.");
+  if(vs)vs.textContent="Aviso de voz: al tocar el micrófono, tu audio se envía al reconocimiento de voz de tu navegador o dispositivo (según el navegador, a Google o a Apple) para convertirlo en texto. SOATM no guarda el audio. Toca de nuevo el micrófono para hablar.";
+  toast("Aviso de voz: tu audio se envía al reconocimiento de voz de tu navegador o dispositivo para convertirlo en texto. SOATM no guarda el audio. Toca de nuevo para hablar.");
   return;
  }
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -3912,7 +3912,7 @@ function renderEscudo(){
  const r=OrbeCodeLens.calculateSovereigntyIndex(orbeIndexInput());
  const s=$("escudoScore");if(s)s.textContent=(r.score===null?"—":r.score);
  const n=$("escudoNote");
- if(n)n.textContent="Índice de soberanía calculado en vivo por Lente ORBE · cobertura "+r.coverage+" · Catálogo bloqueado (403) y licencia aún no publicada en el repo.";
+ if(n)n.textContent="Índice de soberanía calculado en vivo por Lente SOATM · cobertura "+r.coverage+" · Catálogo bloqueado (403) y licencia aún no publicada en el repo.";
 }
 function runVerificacion(){
  if(typeof OrbeCodeLens==="undefined")return;
@@ -3929,7 +3929,7 @@ function runVerificacion(){
  const errs=findings.filter(function(f){return f.severity==="ERROR"}).length;
  const warns=findings.filter(function(f){return f.severity==="WARNING"}).length;
  const head=document.createElement("div");head.className="capability-result";
- const ht=document.createElement("h4");ht.textContent="Verificación Lente ORBE — "+findings.length+" hallazgos ("+errs+" errores, "+warns+" advertencias)";head.appendChild(ht);
+ const ht=document.createElement("h4");ht.textContent="Verificación Lente SOATM — "+findings.length+" hallazgos ("+errs+" errores, "+warns+" advertencias)";head.appendChild(ht);
  const hp=document.createElement("p");hp.textContent="Calculado en vivo sobre los "+(DEPENDENCIAS_TEPIC||[]).length+" nodos del archivo, el catálogo y el conflicto legal de la Licencia. Un hallazgo no es una acusación: es lo que hay que corregir o verificar.";head.appendChild(hp);host.appendChild(head);
  findings.forEach(function(f){
   const d=document.createElement("div");d.className="capability-result";
@@ -3954,7 +3954,7 @@ function openSharedReportRoute(){
 initFilters();renderStateFlow();renderContext();renderTracking();renderPanel();renderMapDepsPanel();renderCatalogExplorer();renderConteos();renderEscudo();renderFichas30();renderFichasConteos();initMap();dockMap("home");setTimeout(()=>{if(map)map.resize()},120);initVoice();fillProfileFields();renderExpediente();wireFolioSearch();wireBoardFilters();wireExtraButtons();renderDudas();openSharedReportRoute();updateOfflineNote();setState("idle");
 })();
 </script>
-<footer style="padding:18px 16px 26px;text-align:center;color:var(--muted);font-size:0.6875rem;line-height:1.7">Fuente: código <a href="https://github.com/Autosociomx/Gobernanza-Digital" target="_blank" rel="noopener noreferrer">AGPL-3.0</a> · contenido CC BY 4.0 — Copyright (C) 2026 Miguel Alexis Pérez Aguilar · ORBE · Sesión 21 (25 nov 2026) · Prototipo demostrativo independiente, sin conexión oficial con ninguna dependencia.</footer>
+<footer style="padding:18px 16px 26px;text-align:center;color:var(--muted);font-size:0.6875rem;line-height:1.7">Fuente: código <a href="https://github.com/Autosociomx/Gobernanza-Digital" target="_blank" rel="noopener noreferrer">AGPL-3.0</a> · contenido CC BY 4.0 — Copyright (C) 2026 Miguel Alexis Pérez Aguilar · SOATM · Sesión 21 (25 nov 2026) · Prototipo demostrativo independiente, sin conexión oficial con ninguna dependencia.</footer>
 <!-- Lente ORBE (CodeLens) standalone — integrado 24 nov 2026, luz verde de Miguel.
      Carga el módulo de verificación determinista (solo lee y reporta, no corrige).
      Si el archivo no está junto a esta página, el navegador lo ignora sin romper nada.
@@ -4000,7 +4000,7 @@ initFilters();renderStateFlow();renderContext();renderTracking();renderPanel();r
   function runSemaforo(input, now) {
     if (!motor) {
       return { motor: 'NO_DISPONIBLE', semaforo: 'ROJO',
-        hallazgos: [], nota: 'Motor Lente ORBE no cargado (falta codelens-motor-2026-11-10.js en el mismo directorio).' };
+        hallazgos: [], nota: 'Motor Lente SOATM no cargado (falta codelens-motor-2026-11-10.js en el mismo directorio).' };
     }
     var result = motor.runAll ? motor.runAll(input || {}, now) : { findings: [] };
     var findings = result.findings || [];

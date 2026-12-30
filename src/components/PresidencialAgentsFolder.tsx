@@ -476,17 +476,17 @@ export function PresidencialAgentsFolder({ onBack }: { onBack: () => void }) {
             <div className="flex items-center gap-3">
               <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[11px] font-bold uppercase tracking-widest flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Presidencia de la República · ATDT
+                Propuesta no entregada · sin endoso oficial
               </span>
               <span className="text-slate-400 text-xs font-mono">Dossier Piloto Nayarit</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-serif font-black text-white tracking-tight leading-tight">
-              Carpeta Presidencial: <span className="text-[#0FA3B1]">Los 15 Agentes de Transformación Digital</span>
+              Propuesta ciudadana: <span className="text-[#0FA3B1]">Los 15 Agentes de Transformación Digital</span>
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Propuesta estructurada para la Dra. Claudia Sheinbaum Pardo (<strong>presidenta.gob.mx</strong>). Ecosistema integral de 15 agentes digitales inteligentes probados y anclados directamente en el código de Nayarit Digital / SOATM, listos para su escalamiento como estándar nacional de los 100 Pasos para la Transformación.
+              Borrador de ideas de un proyecto independiente. No se ha entregado ni nadie lo ha solicitado, y sus cifras son SIMULADAS. Describe 15 agentes digitales propuestos para SOATM.
             </p>
           </div>
 

@@ -1,6 +1,6 @@
 {
   "name": "Nayarit Digital",
-  "description": "Estándar de Gestión Pública y Gobernanza Digital Certificada con la Carpeta Presidencial de 15 Agentes Digitales para la Presidencia de la República (presidenta.gob.mx). Ecosistema municipal y estatal de alto impacto.",
+  "description": "SOATM (Sistema Operativo de Atención de Trámites Mexicanos): prototipo ciudadano independiente, sin adopción ni endoso oficial. Su cara pública es marIA.",
   "requestFramePermissions": ["geolocation", "camera", "microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

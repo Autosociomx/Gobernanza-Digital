@@ -89,7 +89,7 @@ export const PlatformLanding = ({ onNavigate }: PlatformLandingProps) => {
              </div>
              <div>
                <p className="text-[11px] uppercase tracking-[0.3em] font-extrabold text-[#F5A623]">Nayarit Digital · SOATM</p>
-               <p className="text-[10px] text-slate-400 font-mono">Sistema Operativo de Administración Territorial y Municipal</p>
+               <p className="text-[10px] text-slate-400 font-mono">Sistema Operativo de Atención de Trámites Mexicanos</p>
              </div>
            </div>
            
