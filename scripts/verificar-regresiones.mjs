@@ -79,6 +79,17 @@ try {
   }
 } catch { /* sin carpeta public */ }
 
+// R8 · marIA no publica teléfonos que la auditoría del 12–16 nov 2026 marcó como inexistentes
+const orbe = (leer('public/orbe/index.html') ?? '').replace(/(\d)[ .-](?=\d)/g, '$1');
+const inexistentes = ['3112165523', '3112153000', '3112139407', '3112104278', '3112171017']
+  .filter((n) => orbe.includes(n));
+if (inexistentes.length) {
+  errores.push(
+    `public/orbe/index.html publica teléfonos marcados como inexistentes: ${inexistentes.join(', ')}. ` +
+    'Deja "Por confirmar" hasta comprobarlos con una llamada.'
+  );
+}
+
 // R7 (opcional) · La llave no aparece en el bundle compilado
 if (process.argv.includes('--con-bundle')) {
   try {
