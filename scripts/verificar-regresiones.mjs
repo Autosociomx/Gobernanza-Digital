@@ -80,7 +80,7 @@ try {
 } catch { /* sin carpeta public */ }
 
 // R8 · marIA no publica teléfonos que la auditoría del 12–16 nov 2026 marcó como inexistentes
-const orbe = (leer('public/orbe/index.html') ?? '').replace(/(\d)[ .-](?=\d)/g, '$1');
+const orbe = (leer('public/orbe/index.html') ?? '').replace(/(\d)[ ().-]+(?=\d)/g, '$1');
 const inexistentes = ['3112165523', '3112153000', '3112139407', '3112104278', '3112171017']
   .filter((n) => orbe.includes(n));
 if (inexistentes.length) {
