@@ -870,7 +870,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="field"><label for="reporterName">Nombre (opcional)</label><input id="reporterName" autocomplete="name" placeholder="Solo si quieres dejarlo"></div>
     <div class="field"><label for="reporterContact">Contacto (opcional)</label><input id="reporterContact" autocomplete="tel" placeholder="Teléfono o correo, opcional"></div>
     <div class="field"><label for="reportPhone">Teléfono para que te contacten (opcional)</label><input id="reportPhone" type="tel" autocomplete="tel" placeholder="Solo si quieres que te contacten por este reporte"></div>
-    <div class="field full"><label class="check"><input type="checkbox" id="consentContactCheck"><span>Autorizo que la dependencia me contacte a ese teléfono solo por este reporte. Sin esta casilla, el teléfono no se guarda ni se comparte.</span></label></div>
+    <div class="field full"><label class="check"><input type="checkbox" id="consentContactCheck"><span>Autorizo que me contacten a ese teléfono solo por este reporte. Sin esta casilla, el teléfono no se envía al servidor. Hoy ninguna dependencia recibe estos reportes.</span></label></div>
     <div class="field full profile-box">
       <label class="check"><input type="checkbox" id="saveProfileCheck"><span>Guardar estos datos solo en este dispositivo para no volver a pedirlos (una sola vez).</span></label>
       <p class="profile-note"><button class="ghost" type="button" id="clearProfileBtn" style="padding:4px 8px">Borrar mis datos guardados</button></p>
@@ -882,6 +882,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="field full"><label class="check"><input type="checkbox" id="consentCheck"><span>Autorizo usar esta ubicación y la evidencia elegida exclusivamente para preparar este reporte.</span></label></div>
     <div class="field full"><label class="check"><input type="checkbox" id="publishShared"><span>Publicar también en el tablero compartido (opcional, desmarcado por defecto). Si lo marcas, se publica: folio, tipo de problema, descripción, foto, estado y ubicación aproximada (GPS redondeado a 3 decimales, ~100 m; dirección sin número de casa). Tu nombre solo aparece si lo escribiste arriba; tu teléfono nunca se publica. Puedes pedir que se retire con tu código de autor.</span></label></div>
    </div>
+   <p style="font-size:0.75rem;margin:8px 0">Antes de crear tu reporte, lee el <a href="/orbe/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</p>
    <div class="dialog-actions"><button class="ghost" type="button" data-close="reportModal">Cancelar</button><button class="primary" type="button" id="saveReport">Crear reporte</button></div>
   </div>
  </div>
@@ -3954,7 +3955,7 @@ function openSharedReportRoute(){
 initFilters();renderStateFlow();renderContext();renderTracking();renderPanel();renderMapDepsPanel();renderCatalogExplorer();renderConteos();renderEscudo();renderFichas30();renderFichasConteos();initMap();dockMap("home");setTimeout(()=>{if(map)map.resize()},120);initVoice();fillProfileFields();renderExpediente();wireFolioSearch();wireBoardFilters();wireExtraButtons();renderDudas();openSharedReportRoute();updateOfflineNote();setState("idle");
 })();
 </script>
-<footer style="padding:18px 16px 26px;text-align:center;color:var(--muted);font-size:0.6875rem;line-height:1.7">Fuente: código <a href="https://github.com/Autosociomx/Gobernanza-Digital" target="_blank" rel="noopener noreferrer">AGPL-3.0</a> · contenido CC BY 4.0 — Copyright (C) 2026 Miguel Alexis Pérez Aguilar · ORBE · Sesión 21 (25 nov 2026) · Prototipo demostrativo independiente, sin conexión oficial con ninguna dependencia.</footer>
+<footer style="padding:18px 16px 26px;text-align:center;color:var(--muted);font-size:0.6875rem;line-height:1.7">Fuente: código <a href="https://github.com/Autosociomx/Gobernanza-Digital" target="_blank" rel="noopener noreferrer">AGPL-3.0</a> · contenido CC BY 4.0 — Copyright (C) 2026 Miguel Alexis Pérez Aguilar · ORBE · Sesión 21 (25 nov 2026) · Prototipo demostrativo independiente, sin conexión oficial con ninguna dependencia. · marIA puede equivocarse: confirma con la dependencia. · <a href="/orbe/privacidad.html">Aviso de privacidad</a></footer>
 <!-- Lente ORBE (CodeLens) standalone — integrado 24 nov 2026, luz verde de Miguel.
      Carga el módulo de verificación determinista (solo lee y reporta, no corrige).
      Si el archivo no está junto a esta página, el navegador lo ignora sin romper nada.
