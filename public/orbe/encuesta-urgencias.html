@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>marIA · Encuesta para personal de urgencias</title>
+<meta name="description" content="7 preguntas anónimas para quienes trabajan en urgencias. Proyecto ciudadano independiente, no es del gobierno.">
+<meta property="og:title" content="¿Trabajas en urgencias? 7 preguntas, anónimo">
+<meta property="og:description" content="Ayuda a que los pacientes lleguen mejor preparados y con menos copias. Proyecto ciudadano independiente.">
+<style>
+:root{--bg:#04101b;--card:#0a2030;--line:#3c6078;--tx:#eef6fb;--mut:#a9bccb;--ac:#2ee6c8}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:12px 16px 24px;display:flex;flex-direction:column}
+#ecg{width:100%;height:60px;display:block}#ecg path{fill:none;stroke-width:2.5;stroke-linejoin:round}#ecg .b{stroke:#16364a}#ecg .f{stroke:var(--ac);transition:stroke-dashoffset .5s}
+#paso{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 0}
+h1{font-size:2rem;line-height:1.12;margin:0;text-wrap:balance}h2{font-size:1.45rem;line-height:1.2;margin:0;text-wrap:balance}h1:focus,h2:focus{outline:0}h3{margin:8px 0 0;font-size:1rem}p{margin:0;color:var(--mut)}a{color:var(--ac)}
+button,textarea,select,input{font:inherit;color:inherit}button{min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 16px;cursor:pointer;text-align:left}
+:is(button,textarea,select,input,a):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.p{background:var(--ac);color:#03221d;border-color:var(--ac);font-weight:700;text-align:center}button:disabled{opacity:.55;cursor:default}
+.nav{display:flex;gap:8px;margin-top:8px}.nav .p{flex:1}.at{background:transparent;color:var(--mut)}
+.ops{display:grid;gap:8px}.ops button[aria-pressed=true]{border-color:var(--ac);background:#0d3a3c;font-weight:700}.ops button[aria-pressed=true]::after{content:"✓";float:right;color:var(--ac)}
+textarea,select,input[type=password]{width:100%;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:12px;min-height:54px}textarea{min-height:110px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ac)}.num{font-size:2.4rem;font-weight:700;color:var(--ac);text-align:center}
+.fila{display:grid;grid-template-columns:1fr auto;gap:2px 12px}.fila i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--ac)}.fila b{font-variant-numeric:tabular-nums}
+footer{font-size:.9rem;color:var(--mut);text-align:center}#est{color:var(--tx)}li{margin:6px 0}ul{margin:0;padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<svg id="ecg" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path class="b"/><path class="f"/></svg>
+<section id="paso"></section>
+<p id="est" role="status"></p>
+<footer>Independiente, no es del gobierno · <a href="./privacidad.html#encuesta">Privacidad</a></footer>
+</main>
+<script>
+(function(){
+'use strict';
+var API='/.netlify/functions/encuesta-urgencias',K='maria_encuesta_urg';
+var ESTADOS=['Aguascalientes','Baja California','Baja California Sur','Campeche','Chiapas','Chihuahua','Ciudad de México','Coahuila','Colima','Durango','Estado de México','Guanajuato','Guerrero','Hidalgo','Jalisco','Michoacán','Morelos','Nayarit','Nuevo León','Oaxaca','Puebla','Querétaro','Quintana Roo','San Luis Potosí','Sinaloa','Sonora','Tabasco','Tamaulipas','Tlaxcala','Veracruz','Yucatán','Zacatecas','Prefiero no decir'];
+var NING='Ninguno si es urgencia';
+var P=[
+ {t:'¿Cuál es tu trabajo?',k:'rol',q:'uno',o:['Enfermería','Médico','Practicante o interno','Trabajo social o admisión','Otro'],req:true},
+ {t:'¿En qué estado trabajas?',k:'estado',q:'lista',s:'Solo el estado, no el hospital.'},
+ {t:'¿Qué papeles piden en urgencias?',k:'papeles',q:'varios',o:['CURP','INE','Comprobante de domicilio','Carnet o afiliación','Credencial de Salud','Acta de nacimiento',NING]},
+ {t:'¿Cuántas copias de la CURP piden?',k:'copias',q:'num',s:'En total, sumando todas las áreas.'},
+ {t:'¿Qué dato casi nunca trae el paciente?',k:'falta',q:'texto'},
+ {t:'¿Leerías su ficha con un QR?',k:'qr',q:'uno',s:'Motivo, desde cuándo, alergias y medicinas.',o:['Sí','Tal vez','No']},
+ {t:'¿Qué traba quitarías?',k:'traba',q:'texto'}];
+var caja=document.getElementById('paso'),est=document.getElementById('est'),n=-1,d={};
+var ruta='M0 40',i,x;for(i=0;i<7;i++){x=i*400/7;ruta+=' L'+(x+18)+' 40 L'+(x+23)+' 33 L'+(x+28)+' 40 L'+(x+32)+' 46 L'+(x+37)+' 8 L'+(x+42)+' 58 L'+(x+46)+' 40 L'+(x+400/7)+' 40'}
+document.querySelectorAll('#ecg path').forEach(function(p){p.setAttribute('d',ruta)});
+var f=document.querySelector('#ecg .f'),L=f.getTotalLength();f.style.strokeDasharray=L;
+function avance(v){f.style.strokeDashoffset=L*(1-v)}
+function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+function bt(txt,c,fn){var b=el('button',txt,c);b.type='button';b.onclick=fn;return b}
+function lee(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function pon(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function titulo(t,tag){var h=el(tag||'h2',t);h.tabIndex=-1;caja.append(h);return h}
+function limpia(){caja.textContent='';est.textContent='';scrollTo(0,0)}
+function ir(k){n=k;pinta();caja.querySelector('h1,h2').focus()}
+function pinta(){
+ limpia();avance(Math.max(0,n)/P.length);
+ if(n<0){
+  titulo('¿Trabajas en urgencias?','h1');
+  caja.append(el('p','Ayúdanos a que los pacientes lleguen mejor preparados y con menos copias.'),el('p','7 preguntas. Anónimo. No pongas nombres, hospital ni casos de pacientes.'));
+  if(lee(K))caja.append(el('p','Desde este teléfono ya se contestó. Si eres otra persona, adelante.'));
+  caja.append(bt('Empezar','p',function(){d={};ir(0)}));return}
+ var p=P[n],h=titulo(p.t);h.id='preg';caja.insertBefore(el('p',(n+1)+' de '+P.length),h);if(p.s)caja.append(el('p',p.s));
+ var ult=n===P.length-1,sig=bt(ult?'Enviar':'Seguir','p',function(){ult?enviar(sig):ir(n+1)});
+ if(p.q==='uno'||p.q==='varios'){
+  var g=el('div',null,'ops');g.setAttribute('role','group');g.setAttribute('aria-labelledby','preg');
+  p.o.forEach(function(o){var b=bt(o,'',function(){
+    if(p.q==='uno')d[p.k]=o;
+    else{var v=d[p.k]||[];v=v.indexOf(o)>=0?v.filter(function(z){return z!==o}):(o===NING?[o]:v.filter(function(z){return z!==NING}).concat(o));d[p.k]=v}
+    marca()});g.append(b)});
+  var marca=function(){[].forEach.call(g.children,function(b,j){var v=d[p.k];b.setAttribute('aria-pressed',p.q==='uno'?v===p.o[j]:(v||[]).indexOf(p.o[j])>=0)});if(p.req)sig.disabled=!d[p.k]};
+  caja.append(g);marca()}
+ if(p.q==='lista'){var s=el('select');s.setAttribute('aria-labelledby','preg');s.append(new Option('Elige tu estado',''));ESTADOS.forEach(function(e){s.append(new Option(e,e))});s.value=d.estado||'';s.onchange=function(){d.estado=s.value};caja.append(s)}
+ if(p.q==='texto'){var a=el('textarea');a.maxLength=200;a.setAttribute('aria-labelledby','preg');a.value=d[p.k]||'';a.oninput=function(){d[p.k]=a.value};caja.append(a)}
+ if(p.q==='num'){var o=el('div','','num'),r=el('input');r.type='range';r.min=0;r.max=15;r.value=d.copias==null?0:d.copias;r.setAttribute('aria-labelledby','preg');
+  var m=function(){var t=d.copias==null?'Desliza':d.copias+(d.copias===15?' o más':'');o.textContent=t;r.setAttribute('aria-valuetext',t)};
+  r.oninput=function(){d.copias=+r.value;m()};m();caja.append(o,r);
+  var z=el('div',null,'nav');z.append(bt('Ninguna','',function(){d.copias=0;ir(n+1)}),bt('No sé','',function(){d.copias=null;ir(n+1)}));caja.append(z)}
+ var w=el('div',null,'nav');w.append(bt('Atrás','at',function(){ir(n-1)}),sig);caja.append(w);
+}
+function enviar(b){
+ b.disabled=true;est.textContent='Enviando…';
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+ .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||'')})})
+ .then(function(){pon(K,'1');d={};fin()})
+ .catch(function(e){b.disabled=false;est.textContent=(e.message&&e.name==='Error'?e.message:'No se envió.')+' Tus respuestas siguen aquí; inténtalo otra vez.'});
+}
+function fin(){limpia();avance(1);titulo('Gracias. Ya quedó.').focus();
+ if(navigator.share)caja.append(bt('Pasarla a un colega','p',function(){navigator.share({title:'Encuesta de urgencias',url:location.origin+location.pathname}).catch(function(){})}));
+ var c=el('div',null,'ops');caja.append(c);ver(c)}
+function barras(c,t,datos,total){c.append(el('h3',t));Object.keys(datos).filter(function(k){return datos[k]}).sort(function(a,b){return datos[b]-datos[a]}).forEach(function(k){var r=el('div',null,'fila'),pc=Math.round(datos[k]*100/total),i=el('i');i.style.width=pc+'%';r.append(el('span',k),el('b',datos[k]+' ('+pc+'%)'),i);c.append(r)})}
+function ver(c,cod){
+ return fetch(API,cod?{headers:{Authorization:'Bearer '+cod}}:{}).then(function(r){return r.json()}).then(function(j){
+  if(!j.ok)throw new Error(j.error);c.textContent='';
+  c.append(el('p',j.total===1?'Ha contestado 1 persona.':'Han contestado '+j.total+' personas.'));
+  if(!j.resumen){c.append(el('p','Los resultados se muestran desde '+j.minimo+'.'));return}
+  if(!j.total)return;
+  c.append(el('p','Son opiniones de quienes contestaron, no un dato oficial.'));
+  barras(c,'Papeles que piden',j.resumen.papeles,j.total);
+  var k=j.resumen.copias;if(k.respuestas){c.append(el('h3','Copias de la CURP'),el('p','Valor de en medio: '+k.mediana+'. Máximo: '+k.maximo+(k.maximo===15?' o más':'')+'. Contestaron '+k.respuestas+'.'))}
+  barras(c,'Leerían la ficha con QR',j.resumen.qr,j.total);barras(c,'Quién contestó',j.resumen.rol,j.total);barras(c,'Estado',j.resumen.estado,j.total);
+  if(j.respuestas)[['falta','Dato que casi nunca trae'],['traba','Traba que quitarían']].forEach(function(q){var u=el('ul');j.respuestas.forEach(function(r){if(r[q[0]])u.append(el('li',r[q[0]]))});c.append(el('h3',q[1]),u)});
+ }).catch(function(e){if(cod)est.textContent=e.message||'No se pudo abrir.';else c.textContent=''})}
+function panel(){limpia();avance(1);titulo('Resultados');var c=el('div',null,'ops'),l=el('label','Código de moderación, para leer los comentarios'),i=el('input');i.type='password';i.id='cod';i.autocomplete='off';l.htmlFor='cod';
+ caja.append(c,l,i,bt('Abrir comentarios','p',function(){est.textContent='';if(i.value.trim())ver(c,i.value.trim())}));ver(c)}
+if(location.hash==='#resultados')panel();else pinta();
+})();
+</script>
+</body>
+</html>
