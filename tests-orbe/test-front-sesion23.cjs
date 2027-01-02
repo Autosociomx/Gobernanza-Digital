@@ -40,8 +40,7 @@ const vm = require('vm');
 const crypto = require('crypto');
 const assert = require('assert');
 
-const HOME = process.env.HOME || '/home/hatch';
-const WORKTREE = path.join(HOME, 'workspace/tepic-orbe-deploy');
+const WORKTREE = path.join(__dirname, '..');
 const HTML_FILE = path.join(WORKTREE, 'public/orbe/index.html');
 
 function sha256(s) { return crypto.createHash('sha256').update(s, 'utf8').digest('hex'); }
