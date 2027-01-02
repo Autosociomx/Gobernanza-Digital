@@ -32,6 +32,7 @@ const ok = { rol: 'Enfermería', estado: 'Nayarit', papeles: ['CURP', 'INE'], co
   assert.equal((await call('POST', 'null')).s, 400);
   assert.equal((await call('POST', { ...ok, traba: 'a'.repeat(9000) })).s, 413);
   assert.equal((await call('POST', ok, { origin: 'https://otro.test' })).s, 403);
+  assert.equal((await call('POST', ok, { origin: 'https://otro.test', host: 'previa.test' })).s, 403);
   assert.equal((await call('PUT', ok)).s, 405);
   assert.equal(filas().length, 0);
 
@@ -54,6 +55,8 @@ const ok = { rol: 'Enfermería', estado: 'Nayarit', papeles: ['CURP', 'INE'], co
   assert.equal(g.j.respuestas, undefined);
   assert.equal((await call('GET', undefined, { authorization: 'Bearer MOD-MALO' })).s, 401);
   assert.equal((await call('GET', undefined, { authorization: 'Bearer ' + MOD })).j.respuestas.length, 10);
+
+  assert.equal((await call('POST', ok, { origin: 'https://previa.test', host: 'previa.test' }, '3.3.3.3')).s, 201);
 
   let s;
   for (let i = 0; i < 31; i++) s = (await call('POST', ok, {}, '2.2.2.2')).s;

@@ -60,6 +60,15 @@ function resumir(filas) {
   };
 }
 
+// La página y la función viven en el mismo sitio: se acepta el Origin que
+// coincide con el Host, también en las versiones de prueba de Netlify.
+function mismoSitio(event) {
+  const h = event.headers || {};
+  const origen = h.origin || h.Origin;
+  const host = h.host || h.Host;
+  return Boolean(host) && origen === 'https://' + host;
+}
+
 async function leerTodas(store) {
   const { blobs } = await store.list({ prefix: PREFIX });
   const filas = [];
@@ -92,7 +101,7 @@ exports.handler = withHandler(async (event, _context, cors) => {
   }
 
   if (event.httpMethod !== 'POST') return util.errorResponse(405, 'Método no permitido.', origin);
-  if (!cors.allowed) return util.errorResponse(403, 'Origen no permitido.', origin);
+  if (!cors.allowed && !mismoSitio(event)) return util.errorResponse(403, 'Origen no permitido.', origin);
 
   const parsed = security.requireBody(event, 8 * 1024);
   if (parsed.error) return util.errorResponse(parsed.error.status, 'No se pudo leer tu respuesta.', origin);
